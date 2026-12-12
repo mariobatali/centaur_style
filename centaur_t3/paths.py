@@ -3,9 +3,26 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
+
+
+def check_not_linked_worktree(repo_root: Path) -> None:
+    """Block all machine-wide writes from a temporary checkout."""
+    result = subprocess.run(
+        ["git", "-C", str(repo_root), "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"],
+        capture_output=True, text=True,
+    )
+    if result.returncode and not (repo_root / ".git").exists():
+        return  # source archive without git metadata
+    dirs = result.stdout.splitlines()
+    if result.returncode or len(dirs) != 2:
+        raise RuntimeError(f"Cannot verify primary checkout: {repo_root}")
+    if Path(dirs[0]).resolve() != Path(dirs[1]).resolve():
+        raise RuntimeError(f"Refusing global sync from a linked worktree ({repo_root}). Use the primary checkout.")
 
 
 def get_repo_root() -> Path:
@@ -62,15 +79,27 @@ def detect_profile(
 
     r_root = repo_root or get_repo_root()
     if sys.platform.startswith("linux"):
-        if get_profile_dir("linux-server", repo_root=r_root) is not None:
+        if _find_profile("linux-server", repo_root=r_root) is not None:
             return "linux-server"
     if os.name == "nt" or sys.platform.startswith("win"):
-        if get_profile_dir("example-windows", repo_root=r_root) is not None:
+        if _find_profile("example-windows", repo_root=r_root) is not None:
             return "example-windows"
     return "core"
 
 
 def get_profile_dir(profile: str, repo_root: Path | None = None) -> Path | None:
+    """Only the explicit core profile can omit its directory."""
+    if profile == "core":
+        return None
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", profile):
+        raise ValueError(f"Invalid profile name: {profile!r}")
+    found = _find_profile(profile, repo_root)
+    if found is None:
+        raise ValueError(f"Unknown profile {profile!r}. Use --profile core for portable rules only.")
+    return found
+
+
+def _find_profile(profile: str, repo_root: Path | None = None) -> Path | None:
     """Return the profile directory if it exists and is not 'core'.
 
     Lookup order:
@@ -78,8 +107,6 @@ def get_profile_dir(profile: str, repo_root: Path | None = None) -> Path | None:
       2. <repo_root>/profiles.local/<profile> (gitignored local overrides)
       3. <repo_root>/profiles/<profile> (built-in templates)
     """
-    if not profile or profile == "core":
-        return None
     ext_dir = os.environ.get("CENTAUR_PROFILES_DIR", "").strip()
     if ext_dir:
         p_ext = Path(ext_dir).expanduser() / profile

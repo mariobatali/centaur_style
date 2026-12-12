@@ -142,10 +142,13 @@ class LocalDecisionEngine:
             data = json.loads(resp.read().decode("utf-8"))
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
-        choice = data["choices"][0]
-        text = (choice["message"].get("content") or "").strip()
-        lp_content = (choice.get("logprobs") or {}).get("content") or []
-        top = lp_content[0].get("top_logprobs", []) if lp_content else []
+        try:
+            choice = data["choices"][0]
+            text = (choice["message"].get("content") or "").strip()
+            lp_content = (choice.get("logprobs") or {}).get("content") or []
+            top = lp_content[0].get("top_logprobs", []) if lp_content else []
+        except (KeyError, IndexError, AttributeError, TypeError):
+            return "", [], latency_ms
         return text, top, latency_ms
 
     @staticmethod
@@ -161,8 +164,14 @@ class LocalDecisionEngine:
             return None
         raw = {label: 0.0 for label in target_map}
         emitted_supported = False
-        for entry in top_lp or []:
-            token = (entry.get("token") or "").strip().upper()
+        if not isinstance(top_lp, list):
+            return None
+        seen = set()
+        for entry in top_lp:
+            if not isinstance(entry, dict) or not isinstance(entry.get("token"), str) or entry["token"] in seen:
+                return None
+            seen.add(entry["token"])
+            token = entry["token"].strip().upper()
             lp = entry.get("logprob")
             if isinstance(lp, bool) or not isinstance(lp, (int, float)) or not math.isfinite(lp) or lp > 0:
                 continue
@@ -173,7 +182,7 @@ class LocalDecisionEngine:
                 if token in aliases:
                     raw[label] += prob
         total = sum(raw.values())
-        if not emitted_supported or total < 0.5:
+        if not emitted_supported or total < 0.5 or total > 1.000001:
             return None
         return {label: weight / total for label, weight in raw.items()}
 
@@ -263,7 +272,7 @@ class LocalDecisionEngine:
         }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Local multimodal System-1 decision engine (Ollama gemma4:12b)",
                                  epilog="Exit 3 on abstention. Completed decisions, including rejection, exit 0.")
     ap.add_argument("--model", default="gemma4:12b")
@@ -272,7 +281,7 @@ def main() -> None:
     ap.add_argument("--audio", action="append", default=[], help="Audio path (repeatable)")
     ap.add_argument("--noul", action="append", default=[], help="Yes/No question (repeatable)")
     ap.add_argument("--score", action="append", default=[], help="1-5 rubric question (repeatable)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     state = sys.stdin.read() if args.state == "-" else args.state
     questions: dict[str, Primitive] = {}

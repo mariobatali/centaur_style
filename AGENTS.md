@@ -9,6 +9,7 @@ This repo is the single source of truth for the **Centaur T3** setup across **Wi
   - `skills.py`: installs 3 local + 3 upstream git skills from `core/skills.json` using POSIX symlinks or Windows directory junctions (with linked-worktree guard and non-recursive unlink) into `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills` (when OMP is installed).
   - `sys1.py`: local multimodal System-1 (`Noul`/`Choice`/`Score`) gate backed by Ollama `gemma4:12b`.
   - `bootstrap.py`: 1-command installer & unified `--check` auditor.
+  - `wiki.py`: deterministic read-only Markdown lookup and lint. Keep private content and `wiki.path` in the external profile repo.
 - `core/FLOW.md`: 100% portable global rules (≤ 10 KB; zero machine-specific paths).
 - `core/skills.json`: manifest for all 6 global skills.
 - `profiles/example-windows/`: generic Windows T3 Code profile template (keep personal profiles in gitignored `profiles.local/` or `$CENTAUR_PROFILES_DIR`).
@@ -28,6 +29,8 @@ If your private profile keeps a `t3_manifest.json`, never hand-edit it to descri
 When you change a T3 setting through the T3 tools, read it back (`t3_project_read` / `t3_project_list` / `t3_theme_read`) before reporting it done.
 
 ## Verification
+Keep check modes read-only and console diagnostics safe on legacy Windows encodings. Test failure paths against temporary homes.
+
 ```bash
 uv run python -m unittest discover -s tests -v
 uv run centaur check

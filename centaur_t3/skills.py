@@ -7,9 +7,10 @@ import os
 import re
 import stat
 import subprocess
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from centaur_t3.paths import (
+    check_not_linked_worktree,
     expand_home_path,
     get_home,
     get_repo_root,
@@ -18,6 +19,44 @@ from centaur_t3.paths import (
 )
 
 FRONTMATTER_NAME_RE = re.compile(r'^name:\s*"?([^"\r\n]+)"?\s*$', re.MULTILINE)
+
+
+def _validate_manifest(manifest: dict) -> None:
+    """Reject an empty or ambiguous install plan before touching any links."""
+    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 4:
+        raise ValueError("Expected skill manifest schemaVersion 4")
+    targets = manifest.get("targets")
+    entries = manifest.get("skills")
+    if not isinstance(targets, list) or not targets or not isinstance(entries, list) or not entries:
+        raise ValueError("Manifest needs nonempty targets and skills lists")
+    for target in [*targets, manifest.get("ompTarget") or "~/.omp/agent/skills"]:
+        if (not isinstance(target, str) or not target.startswith("~/") or ":" in target
+                or len(PureWindowsPath(target).parts) < 2 or ".." in PureWindowsPath(target).parts):
+            raise ValueError(f"Invalid skill target: {target!r}")
+    seen = set()
+    for entry in entries:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or name in seen:
+            raise ValueError(f"Invalid or duplicate skill: {name!r}")
+        seen.add(name)
+        kind = entry.get("type", "git")
+        if kind not in ("local", "git"):
+            raise ValueError(f"Invalid skill type for {name}")
+        fields = ("localPath",) if kind == "local" else ("repo", "branch", "repoDir")
+        for field in fields:
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                raise ValueError(f"Missing {field} for {name}")
+        for field in ("localPath", "repoDir", "subpath"):
+            raw = entry.get(field, ".")
+            if (not isinstance(raw, str) or ":" in raw or PureWindowsPath(raw).anchor
+                    or ".." in PureWindowsPath(raw).parts):
+                raise ValueError(f"Invalid {field} for {name}")
+
+
+def read_manifest(repo_root: Path) -> dict:
+    manifest = json.loads((repo_root / "core" / "skills.json").read_text(encoding="utf-8"))
+    _validate_manifest(manifest)
+    return manifest
 
 
 def _norm_path(p: Path | str) -> str:
@@ -49,7 +88,7 @@ def _read_link_target(path: Path) -> str | None:
         return None
     if raw.startswith("\\\\?\\"):
         raw = raw[4:]
-    return _norm_path(raw)
+    return _norm_path(path.parent / raw)
 
 
 def unlink_non_recursive(path: Path) -> None:
@@ -75,28 +114,6 @@ def _create_link(link_path: Path, target: Path) -> None:
             raise RuntimeError(f"mklink /J failed for {link_path}: {res.stderr.strip() or res.stdout.strip()}")
     else:
         os.symlink(target, link_path, target_is_directory=True)
-
-
-def check_not_linked_worktree(repo_root: Path) -> None:
-    """Refuse to repoint machine-wide skill links from a temporary linked git worktree."""
-    git_dir_res = subprocess.run(
-        ["git", "-C", str(repo_root), "rev-parse", "--path-format=absolute", "--git-dir"],
-        capture_output=True,
-        text=True,
-    )
-    common_dir_res = subprocess.run(
-        ["git", "-C", str(repo_root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        capture_output=True,
-        text=True,
-    )
-    if git_dir_res.returncode == 0 and common_dir_res.returncode == 0:
-        gd = _norm_path(git_dir_res.stdout.strip())
-        cd = _norm_path(common_dir_res.stdout.strip())
-        if gd and cd and gd != cd:
-            raise RuntimeError(
-                f"Refusing to run sync-skills from a linked worktree ({repo_root}). "
-                "Run it from the primary t3_orchestration checkout so machine-wide skill links never point into a temporary worktree."
-            )
 
 
 def _resolve_repos_root(manifest: dict, repo_root: Path) -> Path:
@@ -128,8 +145,7 @@ def sync_skills(
             print("MISSING   git not found on PATH (cannot verify skill checkout)")
             out_of_date = True
 
-    manifest_path = r_root / "core" / "skills.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = read_manifest(r_root)
     repos_root = _resolve_repos_root(manifest, r_root)
 
     target_roots = [expand_home_path(t, home_dir) for t in manifest.get("targets", [])]
@@ -193,14 +209,19 @@ def sync_skills(
 
         head = "\n".join(skill_md.read_text(encoding="utf-8").splitlines()[:20])
         m = FRONTMATTER_NAME_RE.search(head)
-        if m:
-            declared = m.group(1).strip()
-            if declared != name:
-                if check:
-                    print(f"MISMATCH  {skill_md} declares name '{declared}', manifest expects '{name}'")
-                    out_of_date = True
-                    continue
-                raise ValueError(f"SKILL.md name '{declared}' does not match manifest name '{name}'")
+        if not m:
+            if check:
+                print(f"INVALID   missing skill name in {skill_md}")
+                out_of_date = True
+                continue
+            raise ValueError(f"Missing skill name in {skill_md}")
+        declared = m.group(1).strip()
+        if declared != name:
+            if check:
+                print(f"MISMATCH  {skill_md} declares name '{declared}', manifest expects '{name}'")
+                out_of_date = True
+                continue
+            raise ValueError(f"SKILL.md name '{declared}' does not match manifest name '{name}'")
 
         expected_norm = _norm_path(skill_src)
         expected_resolved = skill_src.resolve()

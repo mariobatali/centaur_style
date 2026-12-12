@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import re
+import tempfile
+import shutil
 from pathlib import Path
 
 from centaur_t3.paths import (
+    check_not_linked_worktree,
     detect_profile,
     get_home,
     get_profile_dir,
@@ -16,9 +19,10 @@ from centaur_t3.paths import (
 )
 
 MARKER_PATTERN = re.compile(
-    r"<!--\s*(?:T3_FLOW|CENTAUR_T3):BEGIN.*?<!--\s*(?:T3_FLOW|CENTAUR_T3):END\s*-->",
+    r"<!--\s*(T3_FLOW|CENTAUR_T3):BEGIN\b[^\r\n]*?-->.*?<!--\s*\1:END\s*-->",
     re.DOTALL,
 )
+MARKER_TOKEN = re.compile(r"<!--\s*(?:T3_FLOW|CENTAUR_T3):(?:BEGIN|END)")
 
 
 def compose_rules(
@@ -50,6 +54,8 @@ def compose_rules(
     profile_dir_str = str(prof_dir) if prof_dir is not None else str(r_root / "core")
 
     body = "\n\n".join(parts)
+    if MARKER_TOKEN.search(body):
+        raise ValueError("Unexpected rule markers inside core or overlay")
     body = (
         body.replace("{{WORKSPACE_ROOT}}", workspace_root)
         .replace("{{TOOLCHAINS_ROOT}}", toolchains_root)
@@ -81,7 +87,9 @@ def get_rule_targets(home: Path | None = None) -> list[Path]:
 def apply_marker_block(existing: str, block: str) -> str:
     """Replace existing T3_FLOW or CENTAUR_T3 marker block, or append cleanly."""
     normalized = existing.replace("\r\n", "\n")
-    if MARKER_PATTERN.search(normalized):
+    if MARKER_TOKEN.search(normalized):
+        if len(MARKER_TOKEN.findall(normalized)) != 2 or not MARKER_PATTERN.search(normalized):
+            raise ValueError("Malformed or duplicate rule markers")
         return MARKER_PATTERN.sub(lambda _m: block, normalized)
     if normalized.strip():
         return normalized.rstrip() + "\n\n" + block + "\n"
@@ -99,20 +107,36 @@ def sync_rules(
     Returns 0 if all targets are current/updated, 1 if check=True and any target drifted.
     """
     prof, block = compose_rules(profile=profile, repo_root=repo_root, home=home)
-    out_of_date = False
-
+    if not check:
+        check_not_linked_worktree((repo_root or get_repo_root()).resolve())
+    changes = []
     for target in get_rule_targets(home=home):
+        if target.is_symlink() or target.is_junction() or (target.exists() and not target.is_file()):
+            raise ValueError(f"Expected regular rules file: {target}")
         old = target.read_text(encoding="utf-8").replace("\r\n", "\n") if target.is_file() else ""
-        new = apply_marker_block(old, block)
+        try:
+            new = apply_marker_block(old, block)
+        except ValueError as exc:
+            raise ValueError(f"{target}: {exc}") from exc
         if new == old:
             print(f"current   {target} (profile: {prof})")
             continue
+        changes.append((target, new))
+
+    for target, new in changes:
         if check:
             print(f"OUTDATED  {target} (profile: {prof})")
-            out_of_date = True
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(new, encoding="utf-8", newline="\n")
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+            staged = Path(temp.name)
+        try:
+            staged.write_text(new, encoding="utf-8", newline="\n")
+            if target.exists():
+                shutil.copymode(target, staged)
+            staged.replace(target)
+        finally:
+            staged.unlink(missing_ok=True)
         print(f"updated   {target} (profile: {prof})")
 
-    return 1 if (check and out_of_date) else 0
+    return int(check and bool(changes))

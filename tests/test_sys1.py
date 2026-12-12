@@ -21,6 +21,13 @@ def run_cli(args, reply):
 
 
 class DecisionTests(unittest.TestCase):
+    def test_malformed_or_duplicate_token_evidence_abstains(self):
+        token = {"token": "Y", "logprob": math.log(0.3)}
+        for evidence in [[None], [token, token], [{"token": 7}], [dict(token, logprob=0), dict(token, token="N")]]:
+            with self.subTest(evidence=evidence):
+                code, _ = run_cli(["--noul", "Admit?"], lambda *a, **kw: ("Y", evidence, 1))
+                self.assertEqual(code, 3)
+
     def test_binary_abstains_when_supported_labels_have_less_than_half_the_mass(self):
         for logprob, expected_code in [(-10.0, 3), (math.log(0.5), 0)]:
             with self.subTest(logprob=logprob):

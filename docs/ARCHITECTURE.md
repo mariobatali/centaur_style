@@ -19,6 +19,14 @@
 
 Memory is git-only. Durable taste rules, lessons, and decisions live in each repo's `AGENTS.md` and commit history. Agents catch up with `t3_thread_search`, `t3_thread_read`, and `git log`.
 
+An optional [private wiki](WIKI.md) holds sourced history. The CLI reads Markdown on demand and ranks individual bullets within the selected project and shared pages. Only the private overlay supplies machine-specific lookup instructions.
+
+## Audit boundaries
+
+- `check` reports missing prerequisites, malformed profile input, configured wiki drift, rule drift, skill links and theme assets. The optional loopback Ollama probe checks availability without inference. It does not test provider quotas, upstream freshness or live model quality.
+- Global writes require a primary checkout when git metadata is present. Rule sync validates every target before writing, then replaces each file atomically. A later filesystem error can leave some providers updated. Correct the cause and rerun sync and check.
+- Skill sources and the active profile are trusted configuration. The installer checks the manifest and declared names. It does not sandbox upstream skill content. Skill links and theme copies are separate operations with no global rollback. Review upstream changes before using `sync-skills --update`.
+
 ## Day-to-Day Commands (Windows & Linux)
 
 ```bash

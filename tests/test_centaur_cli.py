@@ -235,7 +235,7 @@ with (
             self.assertEqual(rc, 1)
             report = output.getvalue()
             self.assertIn("MISSING   git not found on PATH", report)
-            self.assertIn("Bootstrap check found issues: git missing, global rules drift, skills drift", report)
+            self.assertIn("Bootstrap check found issues: git missing, uv missing, global rules drift, skills drift", report)
             self.assertNotIn("Traceback", report)
 
     def test_bootstrap_check_aggregates_failures_and_exits_nonzero(self):

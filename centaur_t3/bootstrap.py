@@ -7,7 +7,7 @@ import shutil
 import urllib.request
 from pathlib import Path
 
-from centaur_t3 import rules, skills
+from centaur_t3 import rules, skills, wiki
 from centaur_t3.paths import (
     detect_profile,
     get_home,
@@ -52,15 +52,42 @@ def run_bootstrap(
         else:
             raise RuntimeError("Required tool 'git' not found on PATH.")
 
+    if not has_uv:
+        issues.append("uv missing")
+
+    # Validate inputs before the first global write. Audits continue across failures.
+    if not check:
+        skills.read_manifest(r_root)
+    try:
+        root = wiki.configured_root(prof_dir)
+        if root is not None:
+            _step("Private Markdown wiki")
+            if wiki.lint(root):
+                issues.append("wiki needs review")
+    except (OSError, ValueError) as exc:
+        print(f"INVALID   {exc}")
+        issues.append("invalid wiki")
+    if issues and not check:
+        print(f"Bootstrap stopped before sync: {', '.join(issues)}")
+        return 1
+
+    def audit(label, operation, **kwargs):
+        try:
+            if operation(check=check, repo_root=r_root, home=home_dir, **kwargs):
+                issues.append(label)
+        except (ValueError, RuntimeError, OSError) as exc:
+            if not check:
+                raise
+            print(f"INVALID   {exc}")
+            issues.append(label)
+
     # 2. Global rules
     _step("Global Centaur T3 rules (Gemini / Claude / Codex / OMP)")
-    if rules.sync_rules(check=check, profile=prof, repo_root=r_root, home=home_dir) != 0:
-        issues.append("global rules drift")
+    audit("global rules drift", rules.sync_rules, profile=prof)
 
     # 3. Cross-provider skills
     _step("Global skills (all installed providers)")
-    if skills.sync_skills(check=check, repo_root=r_root, home=home_dir) != 0:
-        issues.append("skills drift")
+    audit("skills drift", skills.sync_skills)
 
     # 4. Profile theme assets (only if profile has theme/ and ~/.t3/userdata exists)
     t3_userdata = home_dir / ".t3" / "userdata"
@@ -72,6 +99,13 @@ def run_bootstrap(
             if not src.is_file():
                 continue
             dst = themes_dst_dir / src.name
+            if themes_dst_dir.is_symlink() or themes_dst_dir.is_junction() or dst.is_symlink() or dst.is_junction():
+                message = f"Refusing linked theme destination: {dst}"
+                if not check:
+                    raise ValueError(message)
+                print(f"INVALID   {message}")
+                issues.append(f"theme asset {src.name}")
+                continue
             if check:
                 if dst.is_file() and _sha256(src) == _sha256(dst):
                     print(f"current   {dst}")
@@ -92,10 +126,10 @@ def run_bootstrap(
         print("\nOllama (optional for sys1): unavailable")
 
     print()
+    if issues:
+        print(f"Bootstrap check found issues: {', '.join(issues)}")
+        return 1
     if check:
-        if issues:
-            print(f"Bootstrap check found issues: {', '.join(issues)}")
-            return 1
         print("==> All checks passed. Instance is fully synced.")
         return 0
 

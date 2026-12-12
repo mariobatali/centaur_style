@@ -46,9 +46,13 @@ Keep machine-specific paths, project manifests, and themes out of this repo:
 
 Memory is git-only. Keep durable taste rules, lessons, and decisions in each repo's `AGENTS.md` and commit history. Use `t3_thread_search`, `t3_thread_read`, and `git log` to catch up. The `harness-rsi` skill defines the repo-local hillclimb ledger.
 
+For a private, searchable [Markdown wiki](docs/WIKI.md), put its directory path in the active profile's `wiki.path`. The CLI reads files directly. It needs no database, model, or background process.
+
 ## Common Commands
 ```bash
-uv run centaur check                  # unified read-only audit (rules, skills, and theme)
+uv run centaur check                  # read-only audit of rules, skills, theme and configured wiki
+uv run centaur wiki brief --project demo "build cache"
+uv run centaur wiki lint
 uv run centaur sync-rules             # install core/FLOW.md + profile overlay for Claude, Gemini, Codex, and OMP
 uv run centaur sync-skills [--update] # link 6 skills (symlinks on POSIX, junctions on Windows)
 uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"

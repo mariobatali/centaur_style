@@ -24,13 +24,7 @@
       "name": "harness-rsi",
       "type": "local",
       "localPath": "skills/harness-rsi",
-      "description": "Harness² × AMS × Hindsight recursive self-improvement loop (INV/DOM propose, blind contrastive probe/select, confounded-safe reflection)."
-    },
-    {
-      "name": "hindsight-memory",
-      "type": "local",
-      "localPath": "skills/hindsight-memory",
-      "description": "AMS-safe curated concept-graph memory and formal hillclimbing ledger rules for the local Hindsight MCP server."
+      "description": "Harness² × AMS recursive self-improvement loop (INV/DOM propose, blind contrastive probe/select, confounded-safe reflection in a git ledger)."
     },
     {
       "name": "socratic-tutor",

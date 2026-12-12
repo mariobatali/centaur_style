@@ -27,11 +27,6 @@ def get_toolchains_root(repo_root: Path | None = None) -> Path:
     return (get_workspace_root(repo_root) / "_toolchains").resolve()
 
 
-def get_default_bank() -> str:
-    """Return the default Hindsight memory bank from env or 'centaur'."""
-    return os.environ.get("CENTAUR_HINDSIGHT_BANK", "").strip() or "centaur"
-
-
 def get_home() -> Path:
     """Return the current user's home directory."""
     return Path.home()

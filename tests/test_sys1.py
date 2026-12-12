@@ -46,18 +46,18 @@ class DecisionTests(unittest.TestCase):
                 self.assertIsNone(answer["probability_true"])
                 self.assertEqual(answer["confidence"], 0.0)
 
-    def test_preset_requires_evidence_for_every_answer(self):
-        for missing in [None, *sys1.HINDSIGHT_GATE_QUESTIONS]:
-            with self.subTest(missing=missing):
+    def test_combined_questions_exit_three_if_one_answer_abstains(self):
+        for score_evidence in [[], [{"token": "4", "logprob": 0.0}]]:
+            with self.subTest(score_evidence=score_evidence):
                 def reply(system, prompt, **kwargs):
-                    for key, q in sys1.HINDSIGHT_GATE_QUESTIONS.items():
-                        if q.question in prompt:
-                            token = {"is_verified_or_durable": "Y", "contains_secret_or_raw_dump": "N",
-                                     "category": "A", "signal_quality": "4"}[key]
-                            evidence = [] if key == missing else [{"token": token, "logprob": 0.0}]
-                            return token, evidence, 1
-                    self.fail(prompt)
+                    if "Is the layout readable?" in prompt:
+                        return "Y", [{"token": "Y", "logprob": 0.0}], 1
+                    self.assertIn("Rate the contrast.", prompt)
+                    return "4", score_evidence, 1
 
-                code, result = run_cli(["--preset", "hindsight-gate"], reply)
-                self.assertEqual(code, 0 if missing is None else 3)
-                self.assertEqual(result["admit_to_hindsight"], missing is None)
+                code, result = run_cli(
+                    ["--noul", "Is the layout readable?", "--score", "Rate the contrast."], reply
+                )
+                self.assertEqual(code, 0 if score_evidence else 3)
+                self.assertFalse(result["answers"]["noul_1"]["abstained"])
+                self.assertEqual(result["answers"]["score_1"]["abstained"], not score_evidence)

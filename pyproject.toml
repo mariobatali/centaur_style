@@ -1,6 +1,6 @@
 [project]
 name = "centaur-t3"
-version = "1.0.0"
+version = "1.1.0"
 description = "Cross-platform control plane for T3 Code (Windows) and OMP / oh-my-pi (Linux)"
 readme = "README.md"
 requires-python = ">=3.12"

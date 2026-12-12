@@ -56,15 +56,15 @@ Overrides: `t3:build`, `t3:eyecheck`, `t3:debate`, `t3:quick`, plus repo-specifi
 Synced via `uv run centaur sync-skills` into `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills` (when OMP is installed):
 - **`ams-debate`** — decoupled multi-family exploration & tension-preserving synthesis.
 - **`ams-judge`** — independent cross-family diff/visual audit & counterfactual verification.
-- **`harness-rsi`** — Harness² × AMS recursive self-improvement (`t3:rsi`, `t3:hillclimb`): trace-driven `INV`/`DOM` propose, blind contrastive selection (`KEEP_BASE` valid), confounded-safe reflection into Hindsight.
-- **`hindsight-memory`** — local Hindsight concept-graph MCP (`centaur` or `$CENTAUR_HINDSIGHT_BANK`); recall on non-trivial work, retain verified milestones/taste/lessons + `[kind:hillclimb]` stanzas (`AGENTS.md` wins on conflict).
+- **`harness-rsi`** — Harness² × AMS recursive self-improvement (`t3:rsi`, `t3:hillclimb`): trace-driven `INV`/`DOM` propose, blind contrastive selection (`KEEP_BASE` valid), confounded-safe reflection in a git ledger.
 - **`socratic-tutor`** *(Jane Street)* — strict Socratic tutoring (`teach me`, `quiz me`, `drill me`; not one-off `explain X`).
 - **`avoid-ai-writing`** *(Conor Bronsdon)* — prose audit & rewrite with bundled Node detector.
 - **`extract-taste`** *(ibelick)* — extracts palette, typography, and components from visual references into a coded canvas.
 
 ## Rounds, context, hygiene, and safety invariants
 - **Rounds & reverts:** commit approved rounds locally as `round N: <what changed>` (on `t3/` branch in worktrees); commit before risky experiments; restore reverts from git (`git log` / `git checkout` / `git revert`) and name the commit. Push at milestones or when asked.
-- **Cross-thread context:** catch up via `t3_thread_search` / `t3_thread_read` + `git log` (no `AGENT_HANDOFF` docs unless asked). Suggest a fresh thread with a 5–10 line summary + commit hash after ~15–20 turns on Neon-led threads (or ~30 on Astra-led threads) or when a milestone lands. Write durable taste rules into the repo's `AGENTS.md` (not provider-private memory).
+- **Cross-thread context:** catch up via `t3_thread_search` / `t3_thread_read` + `git log` (no `AGENT_HANDOFF` docs unless asked). Suggest a fresh thread with a 5–10 line summary + commit hash after ~15–20 turns on Neon-led threads (or ~30 on Astra-led threads) or when a milestone lands.
+- **Git-only memory:** keep durable taste rules, lessons, and decisions in the repo's `AGENTS.md` and commit history. Keep hillclimb ledgers as defined by `harness-rsi`.
 - **Delegation & link safety:** delegate briefs must stand alone (paths, goal, taste rules, verify cmd, counterfactual). Commit WIP before worktree delegates and base on the repo's active branch. Never recursively delete into symlinks or directory junctions — unlink non-recursively first.
 - **Python is `uv` only:** `uv run` / `uv add`, never global `pip` or conda.
 - **Zero-secret hygiene:** never commit raw media dumps, credentials, API keys, or secrets.

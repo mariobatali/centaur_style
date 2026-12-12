@@ -21,8 +21,7 @@ Every non-trivial change finishes with an **independent cross-family judge** tha
 Managed via [`core/skills.json`](../core/skills.json) and linked with `uv run centaur sync-skills`:
 - **`ams-debate`** *(local)* — decoupled multi-family exploration, tension-preserving synthesis, and pruned spec handoff.
 - **`ams-judge`** *(local)* — independent cross-family diff/visual verification + mandatory counterfactual test (`PASS / REVISE / BACKTRACK`).
-- **`harness-rsi`** *(local)* — Harness² × AMS × Hindsight recursive self-improvement (`t3:rsi` / `t3:hillclimb`).
-- **`hindsight-memory`** *(local)* — AMS-safe curated concept-graph & formal hillclimb ledger rules for local Hindsight (`http://127.0.0.1:8888/mcp/<bank>/`, default `centaur`, `$0` API cost). Start/stop anytime via `uv run centaur hindsight start|stop|status`; run `$0` local multimodal `Noul`/`Choice`/`Score` checks via `uv run centaur sys1`.
+- **`harness-rsi`** *(local)* — Harness² × AMS recursive self-improvement (`t3:rsi` / `t3:hillclimb`).
 - **`socratic-tutor`** *(Jane Street)* — say `"teach me <topic>"`, `"quiz me on <topic>"`, or `"drill me on <topic>"`.
 - **`avoid-ai-writing`** *(Conor Bronsdon)* — say `"clean up AI writing"`, `"audit for AI tells"`, or `"remove AI-isms"`.
 - **`extract-taste`** *(ibelick)* — extracts palette, typography, and components from visual references into a coded canvas.
@@ -33,3 +32,7 @@ T3 Code supports custom themes (placed in `<profile>/theme/`) paired with compac
 ## 5. How to talk to it
 - **Just describe what you want.** The lead picks the mode + AMS topology and prints the `✦ T3 Flow` header before starting. Say **"wait"** to stop it.
 - **Optional overrides:** `t3:quick`, `t3:debate`, `t3:build`, `t3:eyecheck`, and repo-specific triggers.
+
+## 6. Project memory
+
+Memory is git-only. Keep durable taste rules, lessons, and decisions in the target repo's `AGENTS.md` and commit history. Catch up with `t3_thread_search`, `t3_thread_read`, and `git log`. Read the repo's `harness-rsi` ledger before a hillclimb round.

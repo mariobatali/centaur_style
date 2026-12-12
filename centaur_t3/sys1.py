@@ -13,18 +13,15 @@ Primitives:
 
 A decision requires an unambiguous emitted label with matching token evidence.
 On abstention, JSON contains abstained=true, null decision fields and confidence
-0.0. Any abstention closes the Hindsight gate and makes the CLI exit 3.
+0.0. The CLI exits 3 if any answer abstains.
 Completed decisions (including a negative gate result) exit 0.
 
 Examples:
   # Quick text Noul check
-  python sys1.py --state "round 4: shipped Eclipse boss" --noul "Is this a verified milestone?"
+  python sys1.py --state "Build and unit tests passed" --noul "Did the build pass?"
 
   # Multimodal vision taste gate on a screenshot
   python sys1.py --image screenshot.png --noul "Is the primary CTA clearly legible?"
-
-  # Built-in AMS Hindsight admission gate (anti-superstitious learning)
-  python sys1.py --preset hindsight-gate --state "Maybe try bumping glow radius to 12?"
 """
 
 from __future__ import annotations
@@ -266,17 +263,6 @@ class LocalDecisionEngine:
         }
 
 
-HINDSIGHT_GATE_QUESTIONS: dict[str, Primitive] = {
-    "is_verified_or_durable": Noul("Is this a verified milestone, landed decision, post-judge lesson, or durable taste preference (not a speculative guess)?"),
-    "contains_secret_or_raw_dump": Noul("Does this contain credentials, API keys, tokens, or raw noisy logs/dumps that must NOT be stored?"),
-    "category": Choice(
-        question="Which Hindsight memory kind fits best?",
-        options=["taste", "decision", "lesson", "motif", "reject"],
-    ),
-    "signal_quality": Score("How durable, specific, and reusable is this memory across future coding/creative threads?"),
-}
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description="Local multimodal System-1 decision engine (Ollama gemma4:12b)",
                                  epilog="Exit 3 on abstention. Completed decisions, including rejection, exit 0.")
@@ -286,33 +272,21 @@ def main() -> None:
     ap.add_argument("--audio", action="append", default=[], help="Audio path (repeatable)")
     ap.add_argument("--noul", action="append", default=[], help="Yes/No question (repeatable)")
     ap.add_argument("--score", action="append", default=[], help="1-5 rubric question (repeatable)")
-    ap.add_argument("--preset", choices=["hindsight-gate"], help="Run a built-in question preset")
     args = ap.parse_args()
 
     state = sys.stdin.read() if args.state == "-" else args.state
     questions: dict[str, Primitive] = {}
-    if args.preset == "hindsight-gate":
-        questions.update(HINDSIGHT_GATE_QUESTIONS)
     for i, q in enumerate(args.noul, 1):
         questions[f"noul_{i}"] = Noul(q)
     for i, q in enumerate(args.score, 1):
         questions[f"score_{i}"] = Score(q)
 
     if not questions:
-        ap.error("Provide --preset, --noul, or --score")
+        ap.error("Provide --noul or --score")
 
     eng = LocalDecisionEngine(model=args.model)
     res = eng.evaluate(questions, state=state, images=args.image, audios=args.audio)
     abstained = any(answer["abstained"] for answer in res["answers"].values())
-    if args.preset == "hindsight-gate":
-        a = res["answers"]
-        res["admit_to_hindsight"] = bool(
-            not abstained
-            and a["is_verified_or_durable"]["value"]
-            and not a["contains_secret_or_raw_dump"]["value"]
-            and a["category"]["value"] != "reject"
-            and a["signal_quality"]["raw_score"] >= 3.0
-        )
     print(json.dumps(res, indent=2))
     if abstained:
         raise SystemExit(3)

@@ -21,12 +21,31 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 class PortabilityTests(unittest.TestCase):
     def test_release_diagram_and_repair_routing_are_current(self):
-        diagram = ET.parse(REPO_ROOT / "docs" / "architecture.svg")
-        labels = set(diagram.getroot().itertext())
-        self.assertIn("uv run centaur", labels)
-        self.assertNotIn("bootstrap.ps1", labels)
-        self.assertTrue(labels & {"sol / opus", "sol · astra / opus"})
-        self.assertIn("hydrogen · sol · opus · neon", labels)
+        figures = {
+            "control_plane_sync.svg": ("uv run centaur <cmd>", "sync-rules", "centaur wiki brief"),
+            "architecture.svg": ("gemini-4-neon (high)", "gpt-6.2-sol", "hydrogen (high)", "harness-rsi"),
+        }
+        leak_tokens = ("C:\\Users", "C:/Users", "F:\\", "F:/", "Z:\\", "Z:/", "/Users/", "/home/")
+        for filename, expected_substrings in figures.items():
+            svg_path = REPO_ROOT / "docs" / filename
+            raw = svg_path.read_text(encoding="utf-8")
+            diagram = ET.parse(svg_path)
+            joined = "\n".join(diagram.getroot().itertext())
+            self.assertNotIn("bootstrap.ps1", raw, f"{filename} still references bootstrap.ps1")
+            for leak in leak_tokens:
+                self.assertNotIn(leak.lower(), raw.lower(), f"{filename} leaked {leak!r}")
+            for token in expected_substrings:
+                self.assertIn(token, joined, f"{filename} missing expected label {token!r}")
+
+        public_docs = [
+            REPO_ROOT / "README.md",
+            *sorted((REPO_ROOT / "docs").glob("*.md")),
+            *sorted((REPO_ROOT / "skills").glob("*/SKILL.md")),
+        ]
+        for doc_path in public_docs:
+            raw = doc_path.read_text(encoding="utf-8")
+            for leak in leak_tokens:
+                self.assertNotIn(leak.lower(), raw.lower(), f"{doc_path.name} leaked {leak!r}")
 
         judge = (REPO_ROOT / "skills" / "ams-judge" / "SKILL.md").read_text(encoding="utf-8")
         revise = judge.split("**`REVISE`**:", 1)[1].split("**`BACKTRACK`**:", 1)[0]

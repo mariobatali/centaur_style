@@ -21,10 +21,12 @@ counterfactual cuts undetected wrong edits in half (52.5% → 27.5%).
 - Never skip review and never let the builder self-judge its own work.
 
 ## Step 1: Pick the independent judge (cross-family & Neon-quota-safe)
-Call `orchestrator_capabilities` once per thread before delegating. Select a fresh independent judge using the model table, quota rules, and provider fallback in the global Centaur T3 Flow rules (`t3_orchestration/core/FLOW.md`). For Codex review of Gemini diffs, use `gpt-6.2-sol` with `reasoningEffort: "high"`.
+Call `orchestrator_capabilities` once per thread when available (Tern & T3 Code). Select a fresh independent judge using the model table, quota rules, and provider fallback in `core/FLOW.md`. For Codex review of Gemini diffs, use `gpt-6.2-sol` with `reasoningEffort: "high"` (or `effort: "high"` in Tern).
+
+> **Tern `access="read"` caveat:** In Tern, `access="read"` is for static/diff inspection only across every provider (`agy` plan mode aborts on non-git commands, Claude `dontAsk` denies test/shell runs, and Codex `read-only` blocks temp-file writes). For a test-verifying `ams-judge`, either commit the work and spawn Codex or Claude with `access="write", worktree=true`, or run the decisive checks on the host and supply the raw captured output inline in the prompt (or saved inside the delegate's `cwd`) to the read-only judge.
 
 ## Step 2: Brief the judge without anchoring
-Every `delegate_task` brief for the judge MUST:
+Every judge delegation brief (`delegate_spawn` / `delegate_wait` in Tern, `delegate_task` in T3 Code) MUST:
 1. Give the exact repo path, diff command (`git diff` or commit range), and exact verify/test command.
 2. **Exclude the builder's self-congratulatory narrative.** Give only the objective goal, acceptance criteria, and owner taste rules.
 3. Require the judge to:
@@ -37,6 +39,6 @@ Every `delegate_task` brief for the judge MUST:
 ## Step 3: Act on the verdict
 - **`PASS`**: summarize the counterfactual verified and hand back to the owner with how to see/hear the result.
 - **`REVISE`**:
-  - Route routine Codex repairs to `gpt-6.2-sol` (`medium`, or `high` for tricky slices). Reserve `gpt-6.2-astra` (`high`) for two failed slices, frontier bugs with an unknown cause, or an explicit owner request. Neon can fix a one- or two-line issue in a file it already owns.
-  - Re-run checks; only re-judge with a **fresh** `delegate_task` if the repair was substantial (never reuse the old judge thread via `t3_thread_send`).
+  - Route routine Codex repairs to `gpt-6.2-sol` (`medium`, or `high` for tricky slices). Reserve `gpt-6.3-astra` / `gpt-6.2-astra` (`high`) for two failed slices, frontier bugs with an unknown cause, or an explicit owner request. Neon can fix a one- or two-line issue in a file it already owns.
+  - Re-run checks; only re-judge with a **fresh** judge delegation (`delegate_spawn` in Tern, `delegate_task` in T3 Code) if the repair was substantial (never reuse the old judge via `delegate_send` or `t3_thread_send`).
 - **`BACKTRACK`**: revert to the last clean commit, explicitly challenge the named broken assumption, and re-enter exploration (`ams-debate`) or escalate to the Active Partner Lead.

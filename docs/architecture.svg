@@ -1,102 +1,208 @@
-<svg viewBox="0 0 728 560" width="728" height="560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="T3 Orchestration Constellation Architecture">
+<svg viewBox="0 0 1120 680" width="1120" height="680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Centaur Flow 3-Family Runtime Execution and AMS Orchestration Loop">
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .hub-title { font-size: 13px; font-weight: 800; fill: #f1f5f9; text-anchor: middle; }
-    .hub-sub { font-size: 9.8px; fill: #94a3b8; text-anchor: middle; }
-    .n-kicker { font-size: 8.8px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-    .n-title { font-size: 12.2px; font-weight: 700; fill: #f1f5f9; }
-    .n-model { font-size: 9.5px; fill: #e2e8f0; }
-    .n-sub { font-size: 9.6px; fill: #94a3b8; }
-    .arc-pill { fill: #0f172a; stroke: #334155; stroke-width: 0.9; rx: 4; ry: 4; }
-    .arc-lbl { font-size: 8.6px; font-weight: 600; fill: #cbd5e1; text-anchor: middle; dominant-baseline: central; }
+    .fig-title { font-size: 18px; font-weight: 800; fill: #f8fafc; letter-spacing: -0.01em; }
+    .fig-sub { font-size: 11.5px; fill: #94a3b8; }
+    .kicker { font-size: 9.2px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+    .title { font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+    .body { font-size: 10.3px; fill: #cbd5e1; }
+    .code { font-size: 9.7px; fill: #e2e8f0; }
+    .muted { font-size: 9.6px; fill: #94a3b8; }
+    .pill { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 4; ry: 4; }
+    .pill-txt { font-size: 9px; font-weight: 700; fill: #e2e8f0; text-anchor: middle; dominant-baseline: central; }
+    .lane-title { font-size: 10.5px; font-weight: 700; fill: #f1f5f9; }
+    .lane-sub { font-size: 9px; fill: #94a3b8; }
   </style>
   <defs>
-    <marker id="ar1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#60a5fa"/></marker>
-    <marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#34d399"/></marker>
-    <marker id="ar4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#c084fc"/></marker>
+    <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#60a5fa"/></marker>
+    <marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#34d399"/></marker>
+    <marker id="arr-purple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#c084fc"/></marker>
+    <marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#fbbf24"/></marker>
+    <marker id="arr-rose" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#fb7185"/></marker>
   </defs>
 
-  <rect x="0" y="0" width="728" height="560" rx="14" fill="#0b1020"/>
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1120" height="680" rx="16" fill="#0b1020"/>
+  <rect x="1" y="1" width="1118" height="678" rx="15" fill="none" stroke="#1e293b" stroke-width="1.2"/>
 
-  <!-- Orbital rings & radial web spokes -->
-  <ellipse cx="364" cy="280" rx="248" ry="206" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.7"/>
-  <circle cx="364" cy="280" r="102" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="2 4" opacity="0.5"/>
+  <!-- Header -->
+  <text x="28" y="32" class="fig-title">2 · Runtime Information Flow &amp; 3-Family Execution Loop</text>
+  <text x="28" y="50" class="fig-sub">Quota-aware Centaur Flow across Tern, T3 Code, and OMP — decoupled exploration, isolated worktree builds, independent cross-family judging &amp; RSI ratchet</text>
+  <line x1="28" y1="62" x2="1092" y2="62" stroke="#1e293b" stroke-width="1"/>
 
-  <g stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.45">
-    <line x1="364" y1="210" x2="364" y2="112"/>
-    <line x1="424" y1="246" x2="488" y2="210"/>
-    <line x1="424" y1="314" x2="488" y2="350"/>
-    <line x1="364" y1="350" x2="364" y2="448"/>
-    <line x1="294" y1="280" x2="240" y2="280"/>
-  </g>
+  <!-- ==================== TOP BAR: OWNER, LANES, QUOTA ==================== -->
+  <!-- Owner -->
+  <rect x="28" y="74" width="248" height="82" rx="11" fill="#131c31" stroke="#60a5fa" stroke-width="1.4"/>
+  <text x="42" y="93" class="kicker" fill="#60a5fa">Owner · Creative Lead</text>
+  <text x="42" y="111" class="body">Short prompts · look/listen sign-off</text>
+  <text x="42" y="128" class="code mono">flow: build | eyecheck | debate</text>
+  <text x="74" y="144" class="muted mono">quick | rsi  (t3:* aliases)</text>
 
-  <!-- REVISE loop -->
-  <path d="M640,330 C658,296 658,266 640,236" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
-  <rect x="615" y="274" width="60" height="15" class="arc-pill"/>
-  <text x="645" y="281.5" class="arc-lbl">REVISE</text>
+  <!-- Runtime Lanes -->
+  <rect x="294" y="74" width="490" height="82" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1.3"/>
+  <text x="308" y="92" class="kicker" fill="#22d3ee">Interchangeable Runtime Lanes (Same Synced Rules &amp; Skills)</text>
 
-  <!-- Orbital flow arcs -->
-  <path d="M486,68 Q562,78 584,136" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#ar1)"/>
-  <rect x="512" y="82" width="72" height="15" class="arc-pill"/>
-  <text x="548" y="89.5" class="arc-lbl">worktrees</text>
+  <rect x="308" y="101" width="152" height="45" rx="7" fill="#131c31" stroke="#22d3ee" stroke-width="1.1"/>
+  <text x="318" y="118" class="lane-title">Tern Lane</text>
+  <text x="318" y="134" class="lane-sub mono">MCP delegate · tern/</text>
 
-  <path d="M584,234 L584,326" fill="none" stroke="#34d399" stroke-width="1.7" marker-end="url(#ar2)"/>
-  <rect x="542" y="274" width="66" height="15" class="arc-pill"/>
-  <text x="575" y="281.5" class="arc-lbl">raw diff</text>
+  <rect x="468" y="101" width="152" height="45" rx="7" fill="#131c31" stroke="#60a5fa" stroke-width="1.1"/>
+  <text x="478" y="118" class="lane-title">T3 Code Lane</text>
+  <text x="478" y="134" class="lane-sub mono">delegate_task · t3/</text>
 
-  <path d="M584,424 Q562,482 492,492" fill="none" stroke="#34d399" stroke-width="1.7" marker-end="url(#ar2)"/>
-  <rect x="510" y="460" width="76" height="15" class="arc-pill"/>
-  <text x="548" y="467.5" class="arc-lbl">eyecheck</text>
+  <rect x="628" y="101" width="144" height="45" rx="7" fill="#131c31" stroke="#475569" stroke-width="1.1"/>
+  <text x="638" y="118" class="lane-title">OMP Lane</text>
+  <text x="638" y="134" class="lane-sub mono">Linux / CLI headless</text>
 
-  <path d="M236,492 Q124,470 124,330" fill="none" stroke="#c084fc" stroke-width="1.7" marker-end="url(#ar4)"/>
-  <rect x="99" y="423" width="82" height="15" class="arc-pill"/>
-  <text x="140" y="430.5" class="arc-lbl">hillclimb log</text>
+  <!-- Quota Telemetry -->
+  <rect x="802" y="74" width="290" height="82" rx="11" fill="#131c31" stroke="#34d399" stroke-width="1.4"/>
+  <text x="816" y="93" class="kicker" fill="#34d399">Quota Discipline · 3-Family Panel</text>
+  <text x="816" y="111" class="title">Subscription Quota Guards</text>
+  <text x="816" y="128" class="muted">Google Pro · ChatGPT Plus · Claude Pro</text>
+  <text x="816" y="144" class="muted">Thin Neon lead · zero-token local checks</text>
 
-  <path d="M124,230 Q124,90 240,68" fill="none" stroke="#c084fc" stroke-width="1.7" marker-end="url(#ar4)"/>
-  <rect x="102" y="122" width="78" height="15" class="arc-pill"/>
-  <text x="141" y="129.5" class="arc-lbl">KEEP rules</text>
+  <!-- Top downward arrow from Owner/Lanes to Stage 1 -->
+  <path d="M148,156 L148,200" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M402,156 L402,174 L172,174 L172,200" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arr-blue)"/>
 
-  <!-- Center Hub -->
-  <circle cx="364" cy="280" r="70" fill="#131c31" stroke="#60a5fa" stroke-width="2"/>
-  <circle cx="364" cy="280" r="64" fill="none" stroke="#60a5fa" stroke-width="0.8" opacity="0.35"/>
-  <text x="364" y="266" class="hub-title">You + T3 Code</text>
-  <text x="364" y="284" class="hub-sub">T3_FLOW · 6 Skills</text>
-  <text x="364" y="300" class="hub-sub">Gemini · OpenAI · Claude</text>
-  <text x="364" y="316" class="hub-sub">uv run centaur</text>
+  <!-- ==================== MAIN EXECUTION STAGES ==================== -->
+  <!-- Stage 1: Thin Conductor -->
+  <rect x="28" y="202" width="234" height="236" rx="12" fill="#131c31" stroke="#60a5fa" stroke-width="1.7"/>
+  <text x="42" y="222" class="kicker" fill="#60a5fa">1 · Thin Conductor</text>
+  <text x="42" y="241" class="title">Plan, Shard &amp; Synthesize</text>
+  <text x="42" y="261" class="code mono">gemini-4-neon (high)</text>
+  <text x="42" y="276" class="muted">Budget: &lt;=4-6 turns / milestone</text>
+  <text x="42" y="294" class="muted">Coding-heavy? Partner leads</text>
+  <line x1="42" y1="306" x2="248" y2="306" stroke="#1e293b" stroke-width="1"/>
+  <text x="42" y="324" class="body">• Calls capabilities + wiki brief</text>
+  <text x="42" y="342" class="body">• Picks AMS topology:</text>
+  <text x="50" y="359" class="muted mono">single | parallel-worktrees</text>
+  <text x="50" y="374" class="muted mono">staged-pipeline | decoupled</text>
+  <text x="42" y="394" class="body">• Prints Dispatch Header</text>
+  <text x="42" y="412" class="body">• Commits round N: checkpoints</text>
+  <text x="42" y="428" class="muted">Fresh thread at ~15-20 Neon turns</text>
 
-  <!-- 1: Conductor -->
-  <rect x="244" y="20" width="240" height="88" rx="14" fill="#131c31" stroke="#60a5fa" stroke-width="1.6"/>
-  <text x="258" y="39" class="n-kicker" fill="#60a5fa">1 · Conductor</text>
-  <text x="258" y="57" class="n-title">Plan &amp; Synthesize</text>
-  <text x="258" y="75" class="n-model mono">gemini-4-neon (high) / Partner</text>
-  <text x="258" y="92" class="n-sub">AMS topologies · ams-debate</text>
+  <!-- Stage 2A: Decoupled Explore -->
+  <rect x="304" y="190" width="248" height="102" rx="12" fill="#131c31" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="318" y="209" class="kicker" fill="#c084fc">2A · Decoupled Explore (ams-debate)</text>
+  <text x="318" y="228" class="title">Anti-Groupthink Design Fork</text>
+  <text x="318" y="247" class="body">2-3 isolated families · zero lead anchoring</text>
+  <text x="318" y="264" class="body">Zero peer reading → preserve real tensions</text>
+  <text x="318" y="280" class="muted">Synthesize spec, commit &amp; prune dead ends</text>
 
-  <!-- 2: Builders -->
-  <rect x="488" y="144" width="226" height="88" rx="14" fill="#131c31" stroke="#60a5fa" stroke-width="1.6"/>
-  <text x="502" y="163" class="n-kicker" fill="#60a5fa">2 · Builders</text>
-  <text x="502" y="181" class="n-title">OpenAI ↔ Claude</text>
-  <text x="502" y="199" class="n-model mono">sol · astra / opus</text>
-  <text x="502" y="216" class="n-sub">isolated git worktrees · repairs</text>
+  <!-- Stage 2B: Builders -->
+  <rect x="304" y="314" width="248" height="142" rx="12" fill="#131c31" stroke="#fbbf24" stroke-width="1.7"/>
+  <text x="318" y="333" class="kicker" fill="#fbbf24">2B · Builders (3-Family Pool)</text>
+  <text x="318" y="352" class="title">Isolated Worktrees &amp; Repairs</text>
+  <text x="318" y="372" class="code mono">Codex : gpt-6.2-sol (med/high)</text>
+  <text x="366" y="388" class="muted mono">esc: gpt-6.3 / 6.2-astra</text>
+  <text x="318" y="405" class="code mono">Claude: sonnet (med) / opus</text>
+  <text x="318" y="422" class="code mono">Gemini: hydrogen (med fallback)</text>
+  <text x="318" y="443" class="muted">Explicit effort · API keys stripped · no chains</text>
 
-  <!-- 3: Judge -->
-  <rect x="488" y="330" width="226" height="88" rx="14" fill="#131c31" stroke="#34d399" stroke-width="1.6"/>
-  <text x="502" y="349" class="n-kicker" fill="#34d399">3 · Independent Judge</text>
-  <text x="502" y="367" class="n-title">Cross-Family Audit</text>
-  <text x="502" y="385" class="n-model mono">hydrogen · sol · opus · neon</text>
-  <text x="502" y="402" class="n-sub">family ≠ builder · counterfactual</text>
+  <!-- Stage 3: Independent Judge -->
+  <rect x="614" y="202" width="232" height="236" rx="12" fill="#131c31" stroke="#34d399" stroke-width="1.7"/>
+  <text x="628" y="222" class="kicker" fill="#34d399">3 · Independent Judge</text>
+  <text x="628" y="241" class="title">Cross-Family Audit (ams-judge)</text>
+  <text x="628" y="261" class="code mono">hydrogen (high)</text>
+  <text x="726" y="261" class="muted">GPT/Claude diffs</text>
+  <text x="628" y="278" class="code mono">sol / opus (high)</text>
+  <text x="738" y="278" class="muted">Gemini diffs</text>
+  <text x="628" y="295" class="code mono">1× neon (high)</text>
+  <text x="726" y="295" class="muted">high-stakes only</text>
+  <line x1="628" y1="308" x2="832" y2="308" stroke="#1e293b" stroke-width="1"/>
+  <text x="628" y="326" class="body">• Fresh session (family != builder)</text>
+  <text x="628" y="344" class="body">• Reads raw diff (no builder pitch)</text>
+  <text x="628" y="362" class="body">• Reruns decisive tests / checks</text>
+  <text x="628" y="380" class="body">• Tests &gt;=1 counterfactual flip</text>
+  <line x1="628" y1="392" x2="832" y2="392" stroke="#1e293b" stroke-width="1"/>
+  <text x="628" y="411" class="code mono" style="fill:#34d399; font-weight:700;">PASS</text>
+  <text x="668" y="411" class="code mono" style="fill:#fbbf24; font-weight:700;">REVISE</text>
+  <text x="724" y="411" class="code mono" style="fill:#fb7185; font-weight:700;">BACKTRACK</text>
+  <text x="628" y="427" class="muted">2 fails → revert &amp; challenge idea</text>
 
-  <!-- 4: Visual & Local Gate -->
-  <rect x="238" y="452" width="252" height="88" rx="14" fill="#131c31" stroke="#34d399" stroke-width="1.6"/>
-  <text x="252" y="471" class="n-kicker" fill="#34d399">4 · Visual &amp; Local Gate</text>
-  <text x="252" y="489" class="n-title">eyecheck + sys1.py</text>
-  <text x="252" y="507" class="n-model mono">gemma4:12b → terra / Claude</text>
-  <text x="252" y="524" class="n-sub">abstain gate · extract-taste</text>
+  <!-- Stage 4: Visual & Local Gate -->
+  <rect x="898" y="202" width="194" height="236" rx="12" fill="#131c31" stroke="#22d3ee" stroke-width="1.6"/>
+  <text x="912" y="222" class="kicker" fill="#22d3ee">4 · Visual &amp; Local Gate</text>
+  <text x="912" y="241" class="title">sys1 + eyecheck</text>
+  <text x="912" y="261" class="code mono">Ollama gemma4:12b</text>
+  <text x="912" y="277" class="muted">$0 local · 1-token logprobs</text>
+  <text x="912" y="294" class="code mono">Noul · Choice · Score</text>
+  <text x="912" y="310" class="muted">Abstains if weak (exit 3)</text>
+  <line x1="912" y1="322" x2="1078" y2="322" stroke="#1e293b" stroke-width="1"/>
+  <text x="912" y="340" class="body">• Escalates A/B visual diffs:</text>
+  <text x="918" y="357" class="code mono">gpt-6.1-terra / Claude</text>
+  <text x="912" y="376" class="body">• extract-taste tokens</text>
+  <text x="912" y="394" class="body">• Ends with 1 verify cmd</text>
+  <text x="912" y="412" class="muted">for owner to see / hear</text>
 
-  <!-- 5: RSI -->
-  <rect x="14" y="236" width="226" height="88" rx="14" fill="#131c31" stroke="#c084fc" stroke-width="1.6"/>
-  <text x="28" y="255" class="n-kicker" fill="#c084fc">5 · Recursive Hillclimb</text>
-  <text x="28" y="273" class="n-title">Harness² Ratchet</text>
-  <text x="28" y="291" class="n-model mono">harness-rsi · Git ledger</text>
-  <text x="28" y="308" class="n-sub">blind eval → KEEP graduates</text>
+  <!-- ==================== ARROWS BETWEEN STAGES ==================== -->
+  <!-- 1 -> 2A (debate) -->
+  <path d="M262,254 L302,240" fill="none" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+  <!-- 1 -> 2B (build) -->
+  <path d="M262,366 L302,376" fill="none" stroke="#60a5fa" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <!-- 2A -> 2B (spec) -->
+  <path d="M428,292 L428,312" fill="none" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arr-purple)"/>
+  <!-- 2B -> 3 (raw diff) -->
+  <path d="M552,362 L612,362" fill="none" stroke="#fbbf24" stroke-width="1.7" marker-end="url(#arr-amber)"/>
+  <rect x="556" y="338" width="52" height="16" class="pill"/>
+  <text x="582" y="346" class="pill-txt">raw diff</text>
+
+  <!-- 3 -> 2B (REVISE loop below) -->
+  <path d="M686,438 C686,478 504,478 486,458" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+  <rect x="568" y="464" width="96" height="16" class="pill"/>
+  <text x="616" y="472" class="pill-txt" style="fill:#fbbf24;">REVISE → sol</text>
+
+  <!-- 3 -> 2A (BACKTRACK loop above) -->
+  <path d="M726,202 C726,164 516,164 488,188" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-rose)"/>
+  <rect x="568" y="160" width="118" height="16" class="pill"/>
+  <text x="627" y="168" class="pill-txt" style="fill:#fda4af;">BACKTRACK (2 fails)</text>
+
+  <!-- 3 -> 4 (PASS) -->
+  <path d="M846,320 L896,320" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <rect x="850" y="294" width="42" height="16" class="pill"/>
+  <text x="871" y="302" class="pill-txt" style="fill:#34d399;">PASS</text>
+
+  <!-- ==================== STAGE 5: RECURSIVE HILLCLIMB RATCHET ==================== -->
+  <rect x="28" y="502" width="1064" height="156" rx="14" fill="#0f172a" stroke="#c084fc" stroke-width="1.6"/>
+  <text x="44" y="525" class="kicker" fill="#c084fc">5 · Recursive Hillclimb &amp; Knowledge Ratchet (harness-rsi · flow:rsi)</text>
+  <text x="498" y="525" class="muted">Closes the loop: verified improvements graduate back into git rules &amp; private wiki</text>
+
+  <!-- 5A -->
+  <rect x="44" y="540" width="318" height="102" rx="10" fill="#131c31" stroke="#334155" stroke-width="1.2"/>
+  <text x="58" y="560" class="kicker" fill="#c084fc">A · Trace-Driven Propose</text>
+  <text x="58" y="579" class="body">Reads failure traces, judge notes &amp; benchmarks</text>
+  <text x="58" y="597" class="body">Generates targeted INV (invariant) or</text>
+  <text x="58" y="613" class="body">DOM (domain) rule/harness proposals</text>
+  <text x="58" y="631" class="muted">Frozen baseline prevents moving goalposts</text>
+
+  <!-- 5B -->
+  <rect x="394" y="540" width="322" height="102" rx="10" fill="#131c31" stroke="#34d399" stroke-width="1.2"/>
+  <text x="408" y="560" class="kicker" fill="#34d399">B · Blind Contrastive Selection</text>
+  <text x="408" y="579" class="body">Tests candidate vs. baseline without labels</text>
+  <text x="408" y="597" class="body">KEEP_BASE is a first-class valid outcome</text>
+  <text x="408" y="613" class="body">Confounded-safe reflection in git ledger</text>
+  <text x="408" y="631" class="muted">Discards unverified or noisy tweaks</text>
+
+  <!-- 5C -->
+  <rect x="748" y="540" width="328" height="102" rx="10" fill="#131c31" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="762" y="560" class="kicker" fill="#60a5fa">C · Graduate Proven Wins</text>
+  <text x="762" y="579" class="body">KEEP rules merge into AGENTS.md / FLOW.md</text>
+  <text x="762" y="597" class="body">Milestone lessons logged to private wiki/</text>
+  <text x="762" y="613" class="body">centaur sync-rules propagates to all 4 CLIs</text>
+  <text x="762" y="631" class="muted">Next session starts smarter with zero DB drift</text>
+
+  <!-- Internal Stage 5 arrows -->
+  <line x1="362" y1="591" x2="392" y2="591" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arr-purple)"/>
+  <line x1="716" y1="591" x2="746" y2="591" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+  <!-- Feedback connectors: Stage 4 -> Stage 5, Stage 5 -> Stage 1 -->
+  <path d="M992,438 L992,500" fill="none" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="944" y="460" width="96" height="16" class="pill"/>
+  <text x="992" y="468" class="pill-txt">traces &amp; scores</text>
+
+  <path d="M144,502 L144,440" fill="none" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+  <rect x="96" y="460" width="96" height="16" class="pill"/>
+  <text x="144" y="468" class="pill-txt">KEEP + wiki</text>
 </svg>

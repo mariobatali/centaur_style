@@ -1,0 +1,193 @@
+<svg viewBox="0 0 1120 680" width="1120" height="680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Centaur Control Plane and Configuration Sync Information Flow">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .fig-title { font-size: 18px; font-weight: 800; fill: #f8fafc; letter-spacing: -0.01em; }
+    .fig-sub { font-size: 11.5px; fill: #94a3b8; }
+    .col-hdr { font-size: 10px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; fill: #94a3b8; }
+    .kicker { font-size: 9.2px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+    .title { font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+    .body { font-size: 10.4px; fill: #cbd5e1; }
+    .code { font-size: 9.8px; fill: #e2e8f0; }
+    .muted { font-size: 9.8px; fill: #94a3b8; }
+    .badge-txt { font-size: 8.6px; font-weight: 700; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.05em; }
+    .pill { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 4; ry: 4; }
+    .pill-txt { font-size: 9px; font-weight: 600; fill: #cbd5e1; text-anchor: middle; dominant-baseline: central; }
+  </style>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#60a5fa"/></marker>
+    <marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#34d399"/></marker>
+    <marker id="arr-purple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#c084fc"/></marker>
+    <marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#fbbf24"/></marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1120" height="680" rx="16" fill="#0b1020"/>
+  <rect x="1" y="1" width="1118" height="678" rx="15" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="32" class="fig-title">1 · Control Plane &amp; Configuration Sync Flow</text>
+  <text x="28" y="50" class="fig-sub">Single source of truth (portable core + private machine overlay + skill manifest) composed once and fanned out across four agent homes + git-only memory</text>
+  <line x1="28" y1="62" x2="1092" y2="62" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Column headers -->
+  <text x="28" y="80" class="col-hdr">Sources of Truth (Git)</text>
+  <text x="394" y="80" class="col-hdr">Centaur Control Plane (uv · stdlib-only)</text>
+  <text x="786" y="80" class="col-hdr">Synced Live Targets (Agent Homes)</text>
+
+  <!-- ==================== COLUMN 1: SOURCES ==================== -->
+  <!-- 1A: Portable Core -->
+  <rect x="28" y="90" width="306" height="122" rx="12" fill="#131c31" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="42" y="109" class="kicker" fill="#60a5fa">Portable Core</text>
+  <rect x="268" y="97" width="54" height="16" rx="4" fill="#1e3a5f" stroke="#60a5fa" stroke-width="0.8"/>
+  <text x="295" y="105" class="badge-txt" fill="#93c5fd">PUBLIC</text>
+  <text x="42" y="128" class="title mono">centaur_t3/</text>
+  <text x="42" y="147" class="code mono">core/FLOW.md</text>
+  <text x="140" y="147" class="muted">universal rules (&lt;=10 KB)</text>
+  <text x="42" y="165" class="code mono">core/skills.json</text>
+  <text x="158" y="165" class="muted">manifest v4 (6 skills)</text>
+  <text x="42" y="183" class="code mono">skills/</text>
+  <text x="95" y="183" class="muted">ams-debate · ams-judge · harness-rsi</text>
+  <text x="42" y="201" class="muted">profiles/{example-windows, linux-server}/</text>
+
+  <!-- 1B: Private Profile Overlay -->
+  <rect x="28" y="226" width="306" height="124" rx="12" fill="#131c31" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="42" y="245" class="kicker" fill="#c084fc">Machine Overlay</text>
+  <rect x="262" y="233" width="60" height="16" rx="4" fill="#3b1f54" stroke="#c084fc" stroke-width="0.8"/>
+  <text x="292" y="241" class="badge-txt" fill="#e9d5ff">PRIVATE</text>
+  <text x="42" y="264" class="title mono">$CENTAUR_PROFILES_DIR/&lt;id&gt;/</text>
+  <text x="42" y="283" class="code mono">overlay.md</text>
+  <text x="118" y="283" class="muted">machine rules + wiki cmd</text>
+  <text x="42" y="301" class="code mono">MACHINE.md</text>
+  <text x="122" y="301" class="muted">paths &amp; toolchains (on-demand)</text>
+  <text x="42" y="319" class="code mono">wiki.path</text>
+  <text x="112" y="319" class="muted">points to private git wiki</text>
+  <text x="42" y="337" class="code mono">theme/</text>
+  <text x="92" y="337" class="muted">optional T3 desktop assets</text>
+
+  <!-- 1C: Upstream Skill Repos -->
+  <rect x="28" y="364" width="306" height="98" rx="12" fill="#131c31" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="42" y="383" class="kicker" fill="#fbbf24">External Skill Clones</text>
+  <text x="42" y="402" class="title mono">_toolchains/skills/_repos/</text>
+  <text x="42" y="421" class="body">socratic-tutor · avoid-ai-writing · extract-taste</text>
+  <text x="42" y="439" class="muted">Shallow git clones (--depth 1); review upstream</text>
+  <text x="42" y="453" class="muted">before running sync-skills --update</text>
+
+  <!-- ==================== COLUMN 2: CONTROL PLANE ==================== -->
+  <rect x="394" y="90" width="332" height="372" rx="14" fill="#0f172a" stroke="#60a5fa" stroke-width="1.8"/>
+  <text x="410" y="112" class="title mono">uv run centaur &lt;cmd&gt;</text>
+  <text x="410" y="128" class="muted">Primary-checkout guard blocks writes from linked worktrees</text>
+
+  <!-- 2A: sync-rules -->
+  <rect x="410" y="140" width="300" height="86" rx="10" fill="#131c31" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="424" y="158" class="kicker" fill="#60a5fa">sync-rules · Atomic Rule Composer</text>
+  <text x="424" y="176" class="body">Concatenates FLOW.md + overlay.md</text>
+  <text x="424" y="193" class="code mono">Expands {{WORKSPACE_ROOT}} {{PROFILE_DIR}}</text>
+  <text x="424" y="210" class="muted">Replaces CENTAUR_T3:BEGIN/END via staged swap</text>
+
+  <!-- 2B: sync-skills -->
+  <rect x="410" y="238" width="300" height="88" rx="10" fill="#131c31" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="424" y="256" class="kicker" fill="#fbbf24">sync-skills · Junction / Symlink Linker</text>
+  <text x="424" y="274" class="body">Validates manifest v4 &amp; SKILL.md frontmatter name</text>
+  <text x="424" y="291" class="body">Links 6 skills: mklink /J (Win) · symlink (POSIX)</text>
+  <text x="424" y="308" class="muted">Non-recursive unlink only — refuses real dirs</text>
+
+  <!-- 2C: bootstrap / check -->
+  <rect x="410" y="338" width="300" height="110" rx="10" fill="#131c31" stroke="#34d399" stroke-width="1.2"/>
+  <text x="424" y="356" class="kicker" fill="#34d399">bootstrap (sync) · check (read-only)</text>
+  <text x="424" y="374" class="body">1. Checks git, uv, manifest &amp; wiki lint pre-write</text>
+  <text x="424" y="391" class="body">2. Audits rule drift, skill links &amp; SHA-256 themes</text>
+  <text x="424" y="408" class="body">3. Probes Ollama loopback (127.0.0.1:11434)</text>
+  <text x="424" y="425" class="muted">Profile order: --profile &gt; env &gt; ~/.centaur_t3_profile</text>
+  <text x="424" y="439" class="muted">&gt; OS default (linux-server / example-windows)</text>
+
+  <!-- ==================== COLUMN 3: TARGETS ==================== -->
+  <!-- 3A: Gemini / Antigravity -->
+  <rect x="786" y="90" width="306" height="68" rx="10" fill="#131c31" stroke="#60a5fa" stroke-width="1.4"/>
+  <text x="800" y="109" class="kicker" fill="#60a5fa">Gemini · Antigravity (agy)</text>
+  <text x="800" y="128" class="code mono">~/.gemini/GEMINI.md</text>
+  <text x="800" y="145" class="muted mono">~/.gemini/config/skills/&lt;6 skills&gt;</text>
+
+  <!-- 3B: Claude -->
+  <rect x="786" y="170" width="306" height="68" rx="10" fill="#131c31" stroke="#c084fc" stroke-width="1.4"/>
+  <text x="800" y="189" class="kicker" fill="#c084fc">Claude (claude / claudeAgent)</text>
+  <text x="800" y="208" class="code mono">~/.claude/CLAUDE.md</text>
+  <text x="800" y="225" class="muted mono">~/.claude/skills/&lt;6 skills&gt;</text>
+
+  <!-- 3C: Codex -->
+  <rect x="786" y="250" width="306" height="68" rx="10" fill="#131c31" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="800" y="269" class="kicker" fill="#fbbf24">Codex / OpenAI (codex)</text>
+  <text x="800" y="288" class="code mono">~/.codex/AGENTS.md</text>
+  <text x="800" y="305" class="muted mono">~/.agents/skills/&lt;6 skills&gt;</text>
+
+  <!-- 3D: OMP -->
+  <rect x="786" y="330" width="306" height="64" rx="10" fill="#131c31" stroke="#22d3ee" stroke-width="1.4"/>
+  <text x="800" y="349" class="kicker" fill="#22d3ee">OMP · oh-my-pi (if installed)</text>
+  <text x="800" y="368" class="code mono">~/.omp/agent/AGENTS.md</text>
+  <text x="800" y="384" class="muted mono">~/.omp/agent/skills/&lt;6 skills&gt;</text>
+
+  <!-- 3E: T3 Themes -->
+  <rect x="786" y="406" width="306" height="56" rx="10" fill="#131c31" stroke="#334155" stroke-width="1.3"/>
+  <text x="800" y="425" class="kicker" fill="#94a3b8">T3 Desktop Assets (optional)</text>
+  <text x="800" y="444" class="code mono">~/.t3/userdata/themes/</text>
+  <text x="955" y="444" class="muted">SHA-256 sync</text>
+
+  <!-- ==================== FLOW ARROWS (COL 1 -> COL 2) ==================== -->
+  <!-- Core -> sync-rules -->
+  <path d="M334,142 C364,142 364,174 408,174" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <!-- Core -> sync-skills -->
+  <path d="M334,188 C368,188 368,266 408,266" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+  <!-- Overlay -> sync-rules -->
+  <path d="M334,264 C364,264 364,196 408,196" fill="none" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+  <!-- Upstream -> sync-skills -->
+  <path d="M334,408 C368,408 368,294 408,294" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- ==================== FLOW ARROWS (COL 2 -> COL 3) ==================== -->
+  <!-- Fan-out trunk at x=754 -->
+  <line x1="726" y1="184" x2="754" y2="184" stroke="#60a5fa" stroke-width="1.6"/>
+  <line x1="726" y1="282" x2="754" y2="282" stroke="#fbbf24" stroke-width="1.6"/>
+  <line x1="754" y1="124" x2="754" y2="434" stroke="#475569" stroke-width="1.6"/>
+  <line x1="754" y1="124" x2="784" y2="124" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="754" y1="204" x2="784" y2="204" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+  <line x1="754" y1="284" x2="784" y2="284" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <line x1="754" y1="362" x2="784" y2="362" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="754" y1="434" x2="784" y2="434" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-green)"/>
+
+  <!-- ==================== BOTTOM BAND: GIT-ONLY MEMORY & WIKI ==================== -->
+  <rect x="28" y="486" width="1064" height="172" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="44" y="509" class="kicker" fill="#34d399">Memory Architecture · Git-Only &amp; Zero-Daemon</text>
+  <text x="370" y="509" class="muted">No vector DB, no embeddings, no background memory server — retrieved notes are evidence, never authority</text>
+
+  <!-- Memory Card 1 -->
+  <rect x="44" y="524" width="328" height="118" rx="10" fill="#131c31" stroke="#334155" stroke-width="1.2"/>
+  <text x="58" y="544" class="kicker" fill="#60a5fa">Layer 1 · Repo Authority (Wins Conflicts)</text>
+  <text x="58" y="564" class="code mono">&lt;repo&gt;/AGENTS.md</text>
+  <text x="184" y="564" class="muted">overrides global FLOW.md</text>
+  <text x="58" y="584" class="code mono">git log · round N:</text>
+  <text x="184" y="584" class="muted">approved checkpoints</text>
+  <text x="58" y="604" class="code mono">harness-rsi ledger</text>
+  <text x="184" y="604" class="muted">blind hillclimb history</text>
+  <text x="58" y="626" class="muted">Catch-up: git log + t3_thread_* / delegate_status</text>
+
+  <!-- Memory Card 2 -->
+  <rect x="392" y="524" width="336" height="118" rx="10" fill="#131c31" stroke="#34d399" stroke-width="1.2"/>
+  <text x="406" y="544" class="kicker" fill="#34d399">Layer 2 · Private Markdown Wiki (wiki.path)</text>
+  <text x="406" y="564" class="code mono">INDEX.md</text>
+  <text x="470" y="564" class="muted">(&lt;=60 lines) + projects/&lt;slug&gt;/ + shared</text>
+  <text x="406" y="584" class="body">Every page requires Reviewed, Source &amp; bullets</text>
+  <text x="406" y="603" class="body">Optional Expires: YYYY-MM-DD auto-omits stale notes</text>
+  <text x="406" y="626" class="muted">centaur wiki lint: &lt;=8 KB/file · no links/junctions</text>
+
+  <!-- Memory Card 3 -->
+  <rect x="748" y="524" width="328" height="118" rx="10" fill="#131c31" stroke="#c084fc" stroke-width="1.2"/>
+  <text x="762" y="544" class="kicker" fill="#c084fc">Layer 3 · On-Demand Lexical Recall</text>
+  <text x="762" y="564" class="code mono">centaur wiki brief --project &lt;slug&gt; "q"</text>
+  <text x="762" y="584" class="body">Ranks bullets by rare-term hits + title boost</text>
+  <text x="762" y="603" class="body">Returns cited file, line, review date &amp; source</text>
+  <text x="762" y="626" class="muted">Updated at milestones; private wiki stays out of public repos</text>
+
+  <!-- Overlay wiki.path dashed connector down gutter to Memory Layer 2 -->
+  <path d="M334,322 L362,322 L362,474 L560,474 L560,522" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+  <rect x="404" y="466" width="114" height="16" class="pill"/>
+  <text x="461" y="474" class="pill-txt">wiki.path + lint</text>
+</svg>

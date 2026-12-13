@@ -1,18 +1,18 @@
-# `centaur-t3`: Cross-Platform T3 Code & OMP Control Plane
+# `centaur-t3`: Cross-Platform Tern, T3 Code & OMP Control Plane
 
-`centaur_t3` is a pure-Python (`uv`, stdlib-only) control plane for **Windows T3 Code** and **Linux compute servers with OMP (`oh-my-pi`)**. It unifies global agent rules, six cross-provider skills, and local System-1 (`gemma4:12b`) gating across Antigravity (Gemini), Codex (GPT), Claude, and OMP.
+`centaur_t3` is a pure-Python (`uv`, stdlib-only) control plane for **Tern**, **Windows T3 Code**, and **Linux compute servers with OMP (`oh-my-pi`)**. It unifies global agent rules, six cross-provider skills, git-only sourced wiki recall, and local System-1 (`gemma4:12b`) gating across Antigravity (Gemini), Codex (GPT), Claude, and OMP.
 
-![Centaur T3 Constellation Architecture](docs/architecture.svg)
+![Centaur Flow Runtime Architecture](docs/architecture.svg)
 
-*See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the full stack breakdown and day-to-day commands.*
+*See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for both architecture diagrams (control-plane sync and 3-family runtime loop) plus day-to-day commands.*
 
 ## Repository Layout
 - `centaur_t3/`: Python package & `centaur` CLI (`uv run centaur ...`)
 - `core/FLOW.md` & `core/skills.json`: 100% portable rules & 6-skill manifest
 - `skills/`: 3 local AMS skills (`ams-debate`, `ams-judge`, `harness-rsi`)
-- `profiles/example-windows/`: Generic Windows T3 Code profile template
+- `profiles/example-windows/`: Generic Windows Tern / T3 Code profile template
 - `profiles/linux-server/`: Headless Linux + OMP (`oh-my-pi`) overlay
-- `docs/`: [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`architecture.svg`](./docs/architecture.svg), and [`PLAYBOOK.md`](./docs/PLAYBOOK.md)
+- `docs/`: [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`PLAYBOOK.md`](./docs/PLAYBOOK.md), [`WIKI.md`](./docs/WIKI.md), and vector figures ([`control_plane_sync.svg`](./docs/control_plane_sync.svg), [`architecture.svg`](./docs/architecture.svg))
 - `tests/`: unit tests (`uv run python -m unittest discover -s tests -v`)
 
 ## Quickstart: Windows (T3 Code)
@@ -44,7 +44,7 @@ Keep machine-specific paths, project manifests, and themes out of this repo:
 
 ## Project Memory
 
-Memory is git-only. Keep durable taste rules, lessons, and decisions in each repo's `AGENTS.md` and commit history. Use `t3_thread_search`, `t3_thread_read`, and `git log` to catch up. The `harness-rsi` skill defines the repo-local hillclimb ledger.
+Memory is git-only. Keep durable taste rules, lessons, and decisions in each repo's `AGENTS.md` and commit history. Use `t3_thread_search`/`t3_thread_read` (T3), `delegate_status` (Tern), and `git log` to catch up. The `harness-rsi` skill defines the repo-local hillclimb ledger.
 
 For a private, searchable [Markdown wiki](docs/WIKI.md), put its directory path in the active profile's `wiki.path`. The CLI reads files directly. It needs no database, model, or background process.
 

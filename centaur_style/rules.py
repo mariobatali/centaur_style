@@ -98,6 +98,7 @@ def sync_rules(
     profile: str | None = None,
     repo_root: Path | None = None,
     home: Path | None = None,
+    guard_worktree: bool = True,
 ) -> int:
     """Install or check composed rules. Returns 1 only when check=True finds drift.
 
@@ -105,7 +106,7 @@ def sync_rules(
     leaves the others half-updated.
     """
     prof, block = compose_rules(profile=profile, repo_root=repo_root, home=home)
-    if not check:
+    if guard_worktree and not check:
         check_not_linked_worktree((repo_root or get_repo_root()).resolve())
 
     changes = []

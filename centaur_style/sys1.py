@@ -64,7 +64,10 @@ class Noul:
     question: str
     threshold: float = 0.5
     kind = "noul"
-    empty = {"value": None, "probability_true": None}
+
+    @staticmethod
+    def empty() -> dict[str, Any]:
+        return {"value": None, "probability_true": None}
 
     def prompts(self, state: str) -> tuple[str, str]:
         return ("System 1 binary classifier. Respond with ONLY one letter: Y or N.",
@@ -86,7 +89,10 @@ class Choice:
     options: list[str]
     question: str = "Select the single best category."
     kind = "choice"
-    empty = {"value": None, "distribution": {}}
+
+    @staticmethod
+    def empty() -> dict[str, Any]:
+        return {"value": None, "distribution": {}}
 
     def _letters(self) -> list[str]:
         return [chr(ord("A") + i) for i in range(len(self.options))]
@@ -118,7 +124,10 @@ class Score:
         "5 = Exemplary and exact"
     )
     kind = "score"
-    empty = {"raw_score": None, "normalized_score": None, "distribution": {}}
+
+    @staticmethod
+    def empty() -> dict[str, Any]:
+        return {"raw_score": None, "normalized_score": None, "distribution": {}}
 
     def prompts(self, state: str) -> tuple[str, str]:
         return ("System 1 rubric grader. Respond with ONLY one digit: 1, 2, 3, 4, or 5.",
@@ -275,7 +284,7 @@ class LocalDecisionEngine:
             text, top, ms = self._single_token_logprobs(system_prompt, user_prompt, images=images, audios=audios)
             dist = self._extract_probs(top, q.labels(), text)
             if dist is None:
-                return key, {"type": q.kind, "abstained": True, "confidence": 0.0, **q.empty,
+                return key, {"type": q.kind, "abstained": True, "confidence": 0.0, **q.empty(),
                              "latency_ms": round(ms, 1)}
             return key, {"type": q.kind, "abstained": False, **q.decide(dist), "latency_ms": round(ms, 1)}
 

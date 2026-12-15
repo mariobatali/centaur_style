@@ -115,14 +115,14 @@ class RulesTests(unittest.TestCase):
             omp_rules = home / ".omp" / "agent" / "AGENTS.md"
             kwargs = {"profile": "linux-server", "repo_root": REPO_ROOT, "home": home}
 
-            self.assertEqual(rules.sync_rules(**kwargs), 0)
+            self.assertEqual(rules.sync_rules(guard_worktree=False, **kwargs), 0)
             self.assertEqual(rules.sync_rules(check=True, **kwargs), 0)
             self.assertFalse((home / ".omp").exists())
 
             (home / ".omp").mkdir()
             self.assertEqual(rules.sync_rules(check=True, **kwargs), 1)
             self.assertFalse(omp_rules.exists())
-            self.assertEqual(rules.sync_rules(**kwargs), 0)
+            self.assertEqual(rules.sync_rules(guard_worktree=False, **kwargs), 0)
             _, expected_block = rules.compose_rules(**kwargs)
             self.assertEqual(omp_rules.read_text(encoding="utf-8"), expected_block + "\n")
             self.assertEqual(rules.sync_rules(check=True, **kwargs), 0)
@@ -139,7 +139,7 @@ class RulesTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            rc = rules.sync_rules(check=False, profile="linux-server", repo_root=REPO_ROOT, home=home)
+            rc = rules.sync_rules(profile="linux-server", repo_root=REPO_ROOT, home=home, guard_worktree=False)
             self.assertEqual(rc, 0)
 
             updated = claude_md.read_text(encoding="utf-8")
@@ -162,7 +162,7 @@ class RulesTests(unittest.TestCase):
                 "# Mine\n\n<!-- CENTAUR_T3:BEGIN old -->\nOLD BODY\n<!-- CENTAUR_T3:END -->\n",
                 encoding="utf-8",
             )
-            self.assertEqual(rules.sync_rules(profile="linux-server", repo_root=REPO_ROOT, home=home), 0)
+            self.assertEqual(rules.sync_rules(profile="linux-server", repo_root=REPO_ROOT, home=home, guard_worktree=False), 0)
             updated = claude_md.read_text(encoding="utf-8")
             self.assertIn("# Mine", updated)
             self.assertNotIn("OLD BODY", updated)

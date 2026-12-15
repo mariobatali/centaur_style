@@ -41,7 +41,7 @@ class HarnessTests(unittest.TestCase):
         for content in [begin, end, begin + begin + end, (begin + end) * 2, begin + "<!-- T3_FLOW:END -->"]:
             last.write_text(content, encoding="utf-8")
             with patch.object(rules, "get_rule_targets", return_value=[first, last]), self.assertRaises(ValueError):
-                rules.sync_rules(profile="core", home=self.home)
+                rules.sync_rules(profile="core", home=self.home, guard_worktree=False)
             self.assertEqual(first.read_text(), "personal notes")
             self.assertEqual(last.read_text(), content)
 
@@ -53,7 +53,7 @@ class HarnessTests(unittest.TestCase):
             patch.object(Path, "replace", side_effect=PermissionError),
             self.assertRaises(PermissionError),
         ):
-            rules.sync_rules(profile="core", home=self.home)
+            rules.sync_rules(profile="core", home=self.home, guard_worktree=False)
         self.assertEqual(list(self.home.iterdir()), [target])
         self.assertEqual(target.read_text(), "keep")
 

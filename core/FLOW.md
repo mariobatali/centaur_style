@@ -7,26 +7,23 @@ Applies to Gemini (`agy`/`antigravity`), GPT (`codex`), and Claude (`claude`/`cl
 - Visual and audio work is judged by looking and listening; `"tests pass"` is not done.
 - End every user-visible change with how to see, hear, or verify it: one copy-paste command and what to look for.
 
-## Models: Google Pro + ChatGPT Plus + Claude Pro (preserve Neon & Plus quota!)
-**Google Pro (`agy`/`antigravity`)**, **$20 ChatGPT Plus (`codex`)**, and **Claude Pro (`claude`/`claudeAgent`)** form the 3-family panel. Call `orchestrator_capabilities` once per thread before delegating.
+## Models: Strict 4-Model Panel, Effort-Tiered (preserve Neon & Plus quota!)
+**Google Pro (`agy`/`antigravity`)**, **$20 ChatGPT Plus (`codex`)**, and **Claude Pro (`claude`/`claudeAgent`)** form the 3-family panel. Call `orchestrator_capabilities` once per thread before delegating. **Use ONLY these 4 cloud models** (`gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, Claude `opus` 5.5) — vary **effort level** (`low` / `medium` / `high`) by task instead of switching models.
 
-| Role | Provider / model | Required option / effort | Use for |
+| Role | Provider / model | Effort / option tiers | Use for |
 |---|---|---|---|
-| **Thin Swarm Conductor** *(preserve quota!)* | `agy`/`antigravity` · `gemini-4-neon` | `thought_level: "high"` (`"xhigh"` super-complex) | Planning, sharding, synthesis, and **1 final verdict** on high-stakes merges or partner-led threads — keep Neon turns short & few |
-| **Default Codex Coder & Judge** *(500k ctx)* | `codex` / `gpt-6.2-sol` | `reasoningEffort: "medium"` (`"high"` tricky/review), `serviceTier: "default"` | Slices, refactors, tests, `REVISE` repairs, build/fix loops, and verbose scans |
-| **Escalation Coder** | `codex` / `gpt-6.3-astra` · `gpt-6.2-astra` | `reasoningEffort: "high"`, `serviceTier: "default"` | Escalation after 2 failed slices, unknown-cause frontier bugs, or owner request |
-| **Cross-Family Judge & Fallback Coder** | `agy`/`antigravity` · `gemini-4-hydrogen` | `thought_level: "high"` (judge) · `"medium"` (fallback) | Default cross-family judge on GPT/Claude diffs (saves Neon; 6/6 mutant bench) + coding fallback |
-| **Claude Routine Coder & Reviewer** | `claude` (`claudeAgent`) / `sonnet` | `effort: "medium"` (`"high"` review) | Routine slices, refactors, test-running `ams-judge`, 2nd/3rd-family checks |
-| **Claude Complex / Judge / Escalation** | `claude` (`claudeAgent`) / `opus` | `effort: "high"` | Complex `ams-debate` exploration, critical-slice judging, and architecture/bug escalation |
-| **GPT Visual Judge** | `codex` / `gpt-6.1-terra` | `reasoningEffort: "medium"` (`"high"` dense), `serviceTier: "default"` | Visual `eyecheck` & A/B critique (pre-filter `$0` via `uv run centaur sys1` `gemma4:12b`) |
+| **Thin Swarm Conductor** *(preserve Neon!)* | `agy`/`antigravity` · `gemini-4-neon` | `high` default · `xhigh` super-complex (`thought_level` / `effort`) | Planning, sharding, synthesis, and **1 final verdict** on high-stakes merges or partner-led threads — keep Neon turns short & few |
+| **Gemini Judge & Fallback** | `agy`/`antigravity` · `gemini-4-hydrogen` | `low` scans · `medium` default fallback · `high` judge | Default cross-family judge on GPT/Claude diffs (`high`, saves Neon; 6/6 mutant bench), fast scans (`low`), coding/repair fallback (`medium`) |
+| **Codex Partner** | `codex` · `gpt-6.3-astra` | `low` scans · `medium` default build · `high` tricky/judge/esc (`reasoningEffort`, `serviceTier: "default"`) | Verbose scans/triage (`low`); routine slices, refactors, tests, `REVISE` repairs, build/fix loops, `eyecheck` (`medium`); tricky slices, `ams-judge` on Gemini diffs, dense `eyecheck`, `ams-debate`, escalations (`high`) |
+| **Claude Partner** | `claude` (`claudeAgent`) · `opus` *(Opus 5.5)* | `low` scans · `medium` default build · `high` complex/judge/esc (`effort`) | Quick scans/triage (`low`); routine slices, refactors, `REVISE` repairs, test-running `ams-judge`, `eyecheck`, 2nd/3rd-family checks (`medium`); complex `ams-debate`, critical-slice judging, architecture/bug escalation (`high`) |
 
-- **Codex gotcha:** `gpt-6.2-sol`, `gpt-6.2-astra`/`6.3-astra`, and `gpt-6.1-terra` default to `reasoningEffort: "low"`. **Always pass effort explicitly** (and in T3 Code keep `serviceTier: "default"`, never `priority` on $20 Plus).
+- **Codex gotcha:** `gpt-6.3-astra` defaults to `reasoningEffort: "low"`. **Always pass effort explicitly** (and in T3 Code keep `serviceTier: "default"`, never `priority` on $20 Plus).
 - **Option keys:** Tern uses `effort`; T3 Code uses `antigravity` → `thought_level` · `codex` → `reasoningEffort` · `claudeAgent` → `effort`.
 - **Neon Quota Preservation Protocol (critical!):**
   - **No double-Neon:** never have a Neon lead ALSO spawn a fresh Neon judge on routine partner diffs — use **`gemini-4-hydrogen` (`high`)** for standard cross-family judging, reserving a fresh **`gemini-4-neon` (`high`)** judge ONLY for high-stakes merges or partner-led threads (1 Neon verdict at the end!).
-  - **Offload verbose reads & repairs:** delegate multi-file surveys and log triage to `gpt-6.2-sol` (`medium`), `sonnet` (`medium`), or `gemini-4-hydrogen` (`medium`) returning a **≤ 15-line summary**. Send `REVISE` repairs to `gpt-6.2-sol` (`medium`/`high`), `sonnet` (`medium`), or `gemini-4-hydrogen` (`medium`).
-  - **Neon turn budget & lean context:** aim for **≤ 4–6 Neon turns per milestone**; suggest a fresh thread at **~15–20 turns** (not 30). For coding-heavy threads, switch lead to `gpt-6.2-sol` or `sonnet` and keep Neon for the final verdict.
-- **Quota visibility & fallbacks:** Agents cannot read Limits tabs — report size (`light` / `moderate` / `heavy`) **+ est. Neon turns** in the dispatch header. Never push Codex onto `xhigh`/`max`/`ultra`/`priority` without asking. If one partner runs low, shift coding to `sonnet` or `gemini-4-hydrogen` (`medium`). If a judge's provider is down/dry, run a fresh isolated `same-model judge` (never self-review or skip).
+  - **Offload verbose reads & repairs:** delegate multi-file surveys and log triage to `gpt-6.3-astra` (`low`), `opus` (`low`), or `gemini-4-hydrogen` (`low`/`medium`) returning a **≤ 15-line summary**. Send `REVISE` repairs to `gpt-6.3-astra` (`medium`/`high`), `opus` (`medium`), or `gemini-4-hydrogen` (`medium`).
+  - **Neon turn budget & lean context:** aim for **≤ 4–6 Neon turns per milestone**; suggest a fresh thread at **~15–20 turns** (not 30). For coding-heavy threads, switch lead to `gpt-6.3-astra` or `opus` (`medium`/`high`) and keep Neon for the final verdict.
+- **Quota visibility & fallbacks:** Agents cannot read Limits tabs — report size (`light` / `moderate` / `heavy`) **+ est. Neon turns** in the dispatch header. Never push Codex onto `xhigh`/`max`/`ultra`/`priority` without asking (and reserve Claude `xhigh`/`max` for escalations). If one partner runs low, shift coding to the other (`medium`) or `gemini-4-hydrogen` (`medium`). If a judge's provider is down/dry, run a fresh isolated `same-model judge` (never self-review or skip).
 
 ## Runtime Lanes
 - **Tern lane (`tern-orchestrator` MCP):** use `delegate_spawn`/`delegate_wait`/`delegate_send`/`delegate_stop` (`provider`, `model`, `effort`, `access`, `worktree`), `tern/` worktrees (conductor commits `round N:`). `access="read"` is inspection-only on every provider; for test-running `ams-judge`, commit & spawn `access="write", worktree=true` or pass raw host test output inline/in `cwd`. Keep summaries/labels concise for Android/Mac remote.
@@ -54,7 +51,7 @@ Ask first only when: pushing Codex onto `xhigh`/`max`/`ultra`/`priority` without
 
 ## Modes (inferred; `flow:` / `t3:` overrides optional)
 - **`build`**: pick topology → execute → project checks → `ams-judge` cross-family review + counterfactual → fix real findings yourself.
-- **`eyecheck`**: visual work (UI/VFX/shaders/HUD/layout) → deterministic screenshots or A/B variants (judged by `gpt-6.1-terra` when Codex is on) side by side.
+- **`eyecheck`**: visual work (UI/VFX/shaders/HUD/layout) → pre-filter `$0` via `uv run centaur sys1` (`gemma4:12b`), then deterministic screenshots or A/B variants judged by `gpt-6.3-astra` (`medium`/`high`) or `opus` (`medium`/`high`) side by side.
 - **`debate`**: design fork → `ams-debate` decoupled exploration → present tensions + merged plan before coding.
 - **`quick`**: small/single-file work → do directly, no delegates.
 Overrides: `flow:build`, `flow:eyecheck`, `flow:debate`, `flow:quick`, `flow:rsi` (and backward-compatible `t3:*` aliases).

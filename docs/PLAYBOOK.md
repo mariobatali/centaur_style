@@ -1,9 +1,9 @@
 # Centaur Flow Playbook
 
-Practical patterns for running the **3-family panel** — **Google Pro (Antigravity: Gemini 4 Neon + Hydrogen)**, **ChatGPT Plus (Codex: `gpt-6.2-sol`, `gpt-6.3/6.2-astra`, `gpt-6.1-terra`)**, and **Claude Pro (`sonnet` + `opus`)** — across **Tern**, **Windows T3 Code**, and **Linux OMP (`oh-my-pi`)**, grounded in **Agent Management Science (AMS)**. The rules agents follow live in [`core/FLOW.md`](../core/FLOW.md); this page is for you.
+Practical patterns for running the **strict 4-model, 3-family panel** — **Google Pro (Antigravity: `gemini-4-neon` + `gemini-4-hydrogen`)**, **ChatGPT Plus (Codex: `gpt-6.3-astra`)**, and **Claude Pro (`opus` 5.5)** — across **Tern**, **Windows T3 Code**, and **Linux OMP (`oh-my-pi`)**, grounded in **Agent Management Science (AMS)**. The rules agents follow live in [`core/FLOW.md`](../core/FLOW.md); this page is for you.
 
-## 1. 3-Family Panel & Quota Preservation
-Use `gemini-4-neon (high)` as a thin conductor (4–6 turns per milestone). Route routine coding, verbose scans, and `REVISE` repairs to `gpt-6.2-sol` (`medium`, or `high` for tricky slices and cross-family review of Gemini diffs) or Claude `sonnet` (`medium`). Reserve `gpt-6.3-astra` / `gpt-6.2-astra` (`high`) and Claude `opus` (`high`) for escalations, complex debates, or critical judging. Use `gemini-4-hydrogen (high)` as the default cross-family judge on GPT/Claude diffs to save Neon quota. [Centaur Flow](../core/FLOW.md)
+## 1. 4-Model Effort-Tiered Panel & Quota Preservation
+Stick strictly to `gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, and Claude `opus` (Opus 5.5) — vary **effort** (`low` / `medium` / `high`) by task instead of switching models. Use `gemini-4-neon (high)` as a thin conductor (4–6 turns per milestone). Delegate verbose scans and trace triage at `low` (`gpt-6.3-astra`, `opus`, or `gemini-4-hydrogen`). Route routine coding, `REVISE` repairs, and standard `eyecheck` to `gpt-6.3-astra (medium)` or `opus (medium)` (with `gemini-4-hydrogen (medium)` as fallback). Escalate to `high` (`gpt-6.3-astra` or `opus`) for tricky slices, complex `ams-debate`, dense `eyecheck`, and cross-family judging of Gemini diffs. Use `gemini-4-hydrogen (high)` as the default cross-family judge on GPT/Claude diffs to save Neon quota. [Centaur Flow](../core/FLOW.md)
 
 ## 2. Agent Management Science (AMS) topologies
 Instead of forcing every task through one rigid pattern, the lead declares a **Topology** in the `✦ Centaur Flow` dispatch header based on coupling and risk:

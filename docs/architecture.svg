@@ -95,11 +95,10 @@
   <rect x="304" y="314" width="248" height="142" rx="12" fill="#131c31" stroke="#fbbf24" stroke-width="1.7"/>
   <text x="318" y="333" class="kicker" fill="#fbbf24">2B · Builders (3-Family Pool)</text>
   <text x="318" y="352" class="title">Isolated Worktrees &amp; Repairs</text>
-  <text x="318" y="372" class="code mono">Codex : gpt-6.2-sol (med/high)</text>
-  <text x="366" y="388" class="muted mono">esc: gpt-6.3 / 6.2-astra</text>
-  <text x="318" y="405" class="code mono">Claude: sonnet (med) / opus</text>
-  <text x="318" y="422" class="code mono">Gemini: hydrogen (med fallback)</text>
-  <text x="318" y="443" class="muted">Explicit effort · API keys stripped · no chains</text>
+  <text x="318" y="372" class="code mono">Codex : gpt-6.3-astra (low/med/hi)</text>
+  <text x="318" y="392" class="code mono">Claude: opus 5.5 (low/med/high)</text>
+  <text x="318" y="412" class="code mono">Gemini: hydrogen (low/med fallback)</text>
+  <text x="318" y="438" class="muted">4 models only · vary effort · no chains</text>
 
   <!-- Stage 3: Independent Judge -->
   <rect x="614" y="202" width="232" height="236" rx="12" fill="#131c31" stroke="#34d399" stroke-width="1.7"/>
@@ -107,7 +106,7 @@
   <text x="628" y="241" class="title">Cross-Family Audit (ams-judge)</text>
   <text x="628" y="261" class="code mono">hydrogen (high)</text>
   <text x="726" y="261" class="muted">GPT/Claude diffs</text>
-  <text x="628" y="278" class="code mono">sol / opus (high)</text>
+  <text x="628" y="278" class="code mono">astra / opus (hi)</text>
   <text x="738" y="278" class="muted">Gemini diffs</text>
   <text x="628" y="295" class="code mono">1× neon (high)</text>
   <text x="726" y="295" class="muted">high-stakes only</text>
@@ -132,7 +131,7 @@
   <text x="912" y="310" class="muted">Abstains if weak (exit 3)</text>
   <line x1="912" y1="322" x2="1078" y2="322" stroke="#1e293b" stroke-width="1"/>
   <text x="912" y="340" class="body">• Escalates A/B visual diffs:</text>
-  <text x="918" y="357" class="code mono">gpt-6.1-terra / Claude</text>
+  <text x="918" y="357" class="code mono">gpt-6.3-astra / opus</text>
   <text x="912" y="376" class="body">• extract-taste tokens</text>
   <text x="912" y="394" class="body">• Ends with 1 verify cmd</text>
   <text x="912" y="412" class="muted">for owner to see / hear</text>
@@ -151,8 +150,8 @@
 
   <!-- 3 -> 2B (REVISE loop below) -->
   <path d="M686,438 C686,478 504,478 486,458" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
-  <rect x="568" y="464" width="96" height="16" class="pill"/>
-  <text x="616" y="472" class="pill-txt" style="fill:#fbbf24;">REVISE → sol</text>
+  <rect x="562" y="464" width="108" height="16" class="pill"/>
+  <text x="616" y="472" class="pill-txt" style="fill:#fbbf24;">REVISE → astra/opus</text>
 
   <!-- 3 -> 2A (BACKTRACK loop above) -->
   <path d="M726,202 C726,164 516,164 488,188" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-rose)"/>

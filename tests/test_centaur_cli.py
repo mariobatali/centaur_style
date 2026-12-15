@@ -23,7 +23,7 @@ class PortabilityTests(unittest.TestCase):
     def test_release_diagram_and_repair_routing_are_current(self):
         figures = {
             "control_plane_sync.svg": ("uv run centaur <cmd>", "sync-rules", "centaur wiki brief"),
-            "architecture.svg": ("gemini-4-neon (high)", "gpt-6.2-sol", "hydrogen (high)", "harness-rsi"),
+            "architecture.svg": ("gemini-4-neon (high)", "gpt-6.3-astra", "opus 5.5", "hydrogen (high)", "harness-rsi"),
         }
         leak_tokens = ("C:\\Users", "C:/Users", "F:\\", "F:/", "Z:\\", "Z:/", "/Users/", "/home/")
         for filename, expected_substrings in figures.items():
@@ -49,7 +49,20 @@ class PortabilityTests(unittest.TestCase):
 
         judge = (REPO_ROOT / "skills" / "ams-judge" / "SKILL.md").read_text(encoding="utf-8")
         revise = judge.split("**`REVISE`**:", 1)[1].split("**`BACKTRACK`**:", 1)[0]
-        self.assertEqual(re.search(r"`(gpt-[^`]+)`", revise).group(1), "gpt-6.2-sol")
+        self.assertEqual(re.search(r"`(gpt-[^`]+)`", revise).group(1), "gpt-6.3-astra")
+        retired_models = ("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "`sonnet`")
+        for check_path in (
+            REPO_ROOT / "core" / "FLOW.md",
+            REPO_ROOT / "skills" / "ams-judge" / "SKILL.md",
+            REPO_ROOT / "skills" / "harness-rsi" / "SKILL.md",
+        ):
+            raw = check_path.read_text(encoding="utf-8")
+            for retired in retired_models:
+                self.assertNotIn(retired, raw, f"{check_path.name} still references retired model {retired!r}")
+
+    def test_core_flow_stays_within_10kb_budget(self):
+        size = (REPO_ROOT / "core" / "FLOW.md").stat().st_size
+        self.assertLessEqual(size, 10 * 1024, f"core/FLOW.md is {size} bytes; keep it <= 10 KB")
 
     def test_project_and_lockfile_require_python_312(self):
         project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))

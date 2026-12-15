@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur_t3 import bootstrap, cli, paths, rules, skills
+from centaur import bootstrap, cli, paths, rules, skills
 
 
 class HarnessTests(unittest.TestCase):
@@ -36,8 +36,8 @@ class HarnessTests(unittest.TestCase):
     def test_preflight_rejects_corrupt_last_file_without_touching_first(self):
         first, last = self.home / "first", self.home / "last"
         first.write_text("personal notes", encoding="utf-8")
-        begin = "<!-- CENTAUR_T3:BEGIN -->"
-        end = "<!-- CENTAUR_T3:END -->"
+        begin = "<!-- CENTAUR:BEGIN -->"
+        end = "<!-- CENTAUR:END -->"
         for content in [begin, end, begin + begin + end, (begin + end) * 2, begin + "<!-- T3_FLOW:END -->"]:
             last.write_text(content, encoding="utf-8")
             with patch.object(rules, "get_rule_targets", return_value=[first, last]), self.assertRaises(ValueError):

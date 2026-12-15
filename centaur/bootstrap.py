@@ -7,8 +7,8 @@ import shutil
 import urllib.request
 from pathlib import Path
 
-from centaur_t3 import rules, skills, wiki
-from centaur_t3.paths import (
+from centaur import rules, skills, wiki
+from centaur.paths import (
     detect_profile,
     get_home,
     get_profile_dir,
@@ -34,7 +34,7 @@ def run_bootstrap(
     repo_root: Path | None = None,
     home: Path | None = None,
 ) -> int:
-    """Install or audit the complete Centaur T3 environment."""
+    """Install or audit the complete Centaur environment."""
     r_root = (repo_root or get_repo_root()).resolve()
     home_dir = home or get_home()
     prof = detect_profile(profile, repo_root=r_root, home=home_dir)
@@ -82,7 +82,7 @@ def run_bootstrap(
             issues.append(label)
 
     # 2. Global rules
-    _step("Global Centaur T3 rules (Gemini / Claude / Codex / OMP)")
+    _step("Global Centaur rules (Gemini / Claude / Codex / OMP)")
     audit("global rules drift", rules.sync_rules, profile=prof)
 
     # 3. Cross-provider skills

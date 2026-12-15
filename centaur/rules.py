@@ -7,7 +7,7 @@ import tempfile
 import shutil
 from pathlib import Path
 
-from centaur_t3.paths import (
+from centaur.paths import (
     check_not_linked_worktree,
     detect_profile,
     get_home,
@@ -19,10 +19,10 @@ from centaur_t3.paths import (
 )
 
 MARKER_PATTERN = re.compile(
-    r"<!--\s*(T3_FLOW|CENTAUR_T3):BEGIN\b[^\r\n]*?-->.*?<!--\s*\1:END\s*-->",
+    r"<!--\s*(T3_FLOW|CENTAUR_T3|CENTAUR):BEGIN\b[^\r\n]*?-->.*?<!--\s*\1:END\s*-->",
     re.DOTALL,
 )
-MARKER_TOKEN = re.compile(r"<!--\s*(?:T3_FLOW|CENTAUR_T3):(?:BEGIN|END)")
+MARKER_TOKEN = re.compile(r"<!--\s*(?:T3_FLOW|CENTAUR_T3|CENTAUR):(?:BEGIN|END)")
 
 
 def compose_rules(
@@ -63,10 +63,10 @@ def compose_rules(
     )
 
     begin = (
-        f"<!-- CENTAUR_T3:BEGIN generated from centaur_t3 (profile: {prof}); "
+        f"<!-- CENTAUR:BEGIN generated from centaur (profile: {prof}); "
         f"edit core/FLOW.md or profiles/{prof}/overlay.md, then run uv run centaur sync-rules -->"
     )
-    end = "<!-- CENTAUR_T3:END -->"
+    end = "<!-- CENTAUR:END -->"
     block = f"{begin}\n{body}\n{end}"
     return prof, block
 
@@ -85,7 +85,7 @@ def get_rule_targets(home: Path | None = None) -> list[Path]:
 
 
 def apply_marker_block(existing: str, block: str) -> str:
-    """Replace existing T3_FLOW or CENTAUR_T3 marker block, or append cleanly."""
+    """Replace an existing CENTAUR (or legacy T3_FLOW / CENTAUR_T3) marker block, or append cleanly."""
     normalized = existing.replace("\r\n", "\n")
     if MARKER_TOKEN.search(normalized):
         if len(MARKER_TOKEN.findall(normalized)) != 2 or not MARKER_PATTERN.search(normalized):

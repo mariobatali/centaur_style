@@ -9,7 +9,7 @@ import stat
 import subprocess
 from pathlib import Path, PureWindowsPath
 
-from centaur_t3.paths import (
+from centaur.paths import (
     check_not_linked_worktree,
     expand_home_path,
     get_home,

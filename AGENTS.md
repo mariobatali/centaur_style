@@ -1,11 +1,11 @@
-# t3_orchestration (`centaur_t3`): control plane
+# `centaur`: control plane
 
-This repo is the single source of truth for the **Centaur T3** setup across **Windows T3 Code** (`example-windows` or a private profile) and **Linux OMP (`oh-my-pi`)** (`linux-server`).
+This repo is the single source of truth for the **Centaur** setup across **Windows T3 Code** (`example-windows` or a private profile) and **Linux OMP (`oh-my-pi`)** (`linux-server`).
 
 ## What lives here
-- `centaur_t3/`: pure-stdlib Python `>=3.12` package (`centaur` CLI via `uv run centaur ...`):
+- `centaur/`: pure-stdlib Python `>=3.12` package (`centaur` CLI via `uv run centaur ...`):
   - `paths.py`: OS-agnostic repo/workspace/toolchains resolution (`CENTAUR_TOOLCHAINS_ROOT` / `../_toolchains`), external/local profile lookup (`CENTAUR_PROFILES_DIR` -> `profiles.local/` -> `profiles/`), and profile auto-detection.
-  - `rules.py`: composes `core/FLOW.md` + optional `<profile>/overlay.md` and installs `CENTAUR_T3` blocks into `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, and `~/.omp/agent/AGENTS.md` (when OMP is installed).
+  - `rules.py`: composes `core/FLOW.md` + optional `<profile>/overlay.md` and installs `CENTAUR` blocks into `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, and `~/.omp/agent/AGENTS.md` (when OMP is installed).
   - `skills.py`: installs 3 local + 3 upstream git skills from `core/skills.json` using POSIX symlinks or Windows directory junctions (with linked-worktree guard and non-recursive unlink) into `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills` (when OMP is installed).
   - `sys1.py`: local multimodal System-1 (`Noul`/`Choice`/`Score`) gate backed by Ollama `gemma4:12b`.
   - `bootstrap.py`: 1-command installer & unified `--check` auditor.

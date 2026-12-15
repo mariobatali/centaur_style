@@ -1,4 +1,4 @@
-"""OS-agnostic path, toolchain, and profile resolution for Centaur T3."""
+"""OS-agnostic path, toolchain, and profile resolution for Centaur."""
 
 from __future__ import annotations
 
@@ -26,12 +26,12 @@ def check_not_linked_worktree(repo_root: Path) -> None:
 
 
 def get_repo_root() -> Path:
-    """Return the root directory of the t3_orchestration repository."""
+    """Return the root directory of the centaur repository checkout."""
     return Path(__file__).resolve().parent.parent
 
 
 def get_workspace_root(repo_root: Path | None = None) -> Path:
-    """Return the parent workspace directory containing t3_orchestration."""
+    """Return the parent workspace directory containing the centaur checkout."""
     root = repo_root or get_repo_root()
     return root.resolve().parent
 
@@ -59,7 +59,7 @@ def detect_profile(
     Precedence:
       1. explicit argument
       2. CENTAUR_PROFILE environment variable
-      3. ~/.centaur_t3_profile file
+      3. ~/.centaur_profile file (legacy ~/.centaur_t3_profile still read)
       4. Auto-detect: 'linux-server' on Linux if present,
          'example-windows' on Windows if present, else 'core'
     """
@@ -71,11 +71,12 @@ def detect_profile(
         return env_profile
 
     home_dir = home or get_home()
-    saved_file = home_dir / ".centaur_t3_profile"
-    if saved_file.is_file():
-        saved = saved_file.read_text(encoding="utf-8").strip()
-        if saved:
-            return saved
+    for name in (".centaur_profile", ".centaur_t3_profile"):
+        saved_file = home_dir / name
+        if saved_file.is_file():
+            saved = saved_file.read_text(encoding="utf-8").strip()
+            if saved:
+                return saved
 
     r_root = repo_root or get_repo_root()
     if sys.platform.startswith("linux"):

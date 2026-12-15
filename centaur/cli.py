@@ -1,4 +1,4 @@
-"""Unified CLI entrypoint for Centaur T3 (`uv run centaur ...`)."""
+"""Unified CLI entrypoint for Centaur (`uv run centaur ...`)."""
 
 from __future__ import annotations
 
@@ -6,19 +6,19 @@ import argparse
 import sys
 from pathlib import Path
 
-from centaur_t3 import __version__, bootstrap, paths, rules, skills, sys1, wiki
+from centaur import __version__, bootstrap, paths, rules, skills, sys1, wiki
 
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="centaur",
-        description="Centaur T3 cross-platform control plane (Windows T3 Code + Linux/OMP)",
+        description="Centaur cross-platform control plane (Windows T3 Code + Linux/OMP)",
     )
-    ap.add_argument("--version", action="version", version=f"centaur-t3 {__version__}")
+    ap.add_argument("--version", action="version", version=f"centaur {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)
 
     # bootstrap
-    p_boot = sub.add_parser("bootstrap", help="Install or audit the complete Centaur T3 setup")
+    p_boot = sub.add_parser("bootstrap", help="Install or audit the complete Centaur setup")
     p_boot.add_argument("--check", action="store_true", help="Read-only audit (exit 1 on drift)")
     p_boot.add_argument("--profile", help="Machine profile override (e.g. example-windows, linux-server, core)")
 

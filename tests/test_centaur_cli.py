@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur_t3 import bootstrap, paths, rules, skills
+from centaur import bootstrap, paths, rules, skills
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -147,11 +147,33 @@ class RulesTests(unittest.TestCase):
             self.assertIn("# Personal Footer", updated)
             self.assertNotIn("OLD BODY", updated)
             self.assertNotIn("T3_FLOW:BEGIN", updated)
-            self.assertIn("<!-- CENTAUR_T3:BEGIN", updated)
-            self.assertIn("<!-- CENTAUR_T3:END -->", updated)
+            self.assertIn("<!-- CENTAUR:BEGIN", updated)
+            self.assertIn("<!-- CENTAUR:END -->", updated)
             self.assertIn("Linux Compute Server + OMP", updated)
 
             self.assertEqual(rules.sync_rules(check=True, profile="linux-server", repo_root=REPO_ROOT, home=home), 0)
+
+    def test_rules_migrates_legacy_centaur_t3_block_and_profile_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            claude_md = home / ".claude" / "CLAUDE.md"
+            claude_md.parent.mkdir(parents=True, exist_ok=True)
+            claude_md.write_text(
+                "# Mine\n\n<!-- CENTAUR_T3:BEGIN old -->\nOLD BODY\n<!-- CENTAUR_T3:END -->\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(rules.sync_rules(profile="linux-server", repo_root=REPO_ROOT, home=home), 0)
+            updated = claude_md.read_text(encoding="utf-8")
+            self.assertIn("# Mine", updated)
+            self.assertNotIn("OLD BODY", updated)
+            self.assertNotIn("CENTAUR_T3", updated)
+            self.assertEqual(updated.count("<!-- CENTAUR:BEGIN"), 1)
+
+            (home / ".centaur_t3_profile").write_text("legacy-box\n", encoding="utf-8")
+            with patch.dict(os.environ, {"CENTAUR_PROFILE": ""}):
+                self.assertEqual(paths.detect_profile(home=home), "legacy-box")
+                (home / ".centaur_profile").write_text("new-box\n", encoding="utf-8")
+                self.assertEqual(paths.detect_profile(home=home), "new-box")
 
 
 class SkillsTests(unittest.TestCase):
@@ -233,7 +255,7 @@ class BootstrapTests(unittest.TestCase):
         script = """
 import sys
 from unittest.mock import patch
-from centaur_t3 import bootstrap, cli
+from centaur import bootstrap, cli
 
 assert sys.stdout.encoding == 'cp1252'
 assert sys.flags.utf8_mode == 0
@@ -273,8 +295,8 @@ with (
     def test_bootstrap_check_aggregates_failures_and_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
-            with patch("centaur_t3.bootstrap.rules.sync_rules", return_value=1), patch(
-                "centaur_t3.bootstrap.skills.sync_skills", return_value=1
+            with patch("centaur.bootstrap.rules.sync_rules", return_value=1), patch(
+                "centaur.bootstrap.skills.sync_skills", return_value=1
             ), patch.object(bootstrap.urllib.request, "urlopen", side_effect=TimeoutError):
                 rc = bootstrap.run_bootstrap(
                     check=True,

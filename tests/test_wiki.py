@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur_t3 import bootstrap, cli, skills, wiki
+from centaur import bootstrap, cli, skills, wiki
 
 
 class WikiTests(unittest.TestCase):

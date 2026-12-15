@@ -2,7 +2,7 @@
 name: harness-rsi
 description: >-
   Run a Harness² × AMS recursive self-improvement (RSI) cycle on
-  t3_orchestration (core/FLOW.md, skills, centaur_t3, sys1) or any repo's agent
+  centaur (core/FLOW.md, skills, the centaur package, sys1) or any repo's agent
   harness. Uses trace-driven INV vs DOM proposals, blind anonymous contrastive
   selection (KEEP_BASE allowed), counterfactual verification, and confounded-safe
   Experience reflection in a git ledger. Trigger: 't3:rsi', 't3:hillclimb',
@@ -21,7 +21,7 @@ Prefer the cheapest runtime component that fixes the failure:
 
 | Component | Runtime cost | Default use |
 |---|---|---|
-| `centaur_t3/` / `centaur sys1` | **0 prompt tokens** | Deterministic checks, transforms, `$0` local `gemma4:12b` gates |
+| `centaur/` / `centaur sys1` | **0 prompt tokens** | Deterministic checks, transforms, `$0` local `gemma4:12b` gates |
 | `skills/<name>/SKILL.md` | **On-demand** | Triggered multi-step workflows and domain checklists (default home!) |
 | Repo `AGENTS.md` | **Repo-scoped** | Project-specific taste rules, branches, commands |
 | `core/FLOW.md` | **Always-on every turn** | Last resort: short universal rules only. **If you add text here, cut text to pay for it.** |

@@ -1,6 +1,6 @@
-# `centaur-t3`: one rulebook for Gemini, Codex, and Claude agents
+# `centaur`: one rulebook for Gemini, Codex, and Claude agents
 
-`centaur_t3` is a small control plane for people who run several coding agents side by side. It keeps one set of global rules and skills in git and installs them into each agent's home folder, so Gemini (Antigravity), GPT (Codex), Claude, and OMP (`oh-my-pi`) all work from the same playbook. It runs under **Tern**, **T3 Code** on Windows, and **OMP** on headless Linux.
+`centaur` is a small control plane for people who run several coding agents side by side. It keeps one set of global rules and skills in git and installs them into each agent's home folder, so Gemini (Antigravity), GPT (Codex), Claude, and OMP (`oh-my-pi`) all work from the same playbook. It runs under **Tern**, **T3 Code** on Windows, and **OMP** on headless Linux.
 
 It is pure Python (3.12+, stdlib only, run through `uv`), has no server or database, and every check mode is read-only.
 
@@ -22,7 +22,7 @@ It is pure Python (3.12+, stdlib only, run through `uv`), has no server or datab
 ## What `bootstrap` touches
 | Target | What happens |
 |---|---|
-| `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, `~/.omp/agent/AGENTS.md` | Replaces only the `<!-- CENTAUR_T3:BEGIN … -->` … `<!-- CENTAUR_T3:END -->` block, adding it if missing. OMP is skipped unless it is installed. |
+| `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, `~/.omp/agent/AGENTS.md` | Replaces only the `<!-- CENTAUR:BEGIN … -->` … `<!-- CENTAUR:END -->` block, adding it if missing. OMP is skipped unless it is installed. |
 | `~/.claude/skills`, `~/.gemini/config/skills`, `~/.agents/skills`, `~/.omp/agent/skills` | Links each skill (symlinks on POSIX, directory junctions on Windows). |
 | `../_toolchains/skills/_repos` (or `$CENTAUR_TOOLCHAINS_ROOT`) | Clones the three upstream skill repos. |
 | `~/.t3/userdata/themes` | Copies a profile's `theme/` files, if it has any. Skipped when either is absent. |
@@ -33,8 +33,8 @@ Run `uv run centaur check` first to see what would change. It writes nothing.
 1. Install **Git**, **uv**, and **T3 Code**. For the optional `sys1` gate, also install **Ollama** with `gemma4:12b`.
 2. Clone the repo into your workspace and run:
    ```powershell
-   git clone https://github.com/mariobatali/centaur_t3.git
-   cd centaur_t3
+   git clone https://github.com/mariobatali/centaur.git
+   cd centaur
    uv sync
    uv run centaur check
    uv run centaur bootstrap --profile example-windows
@@ -44,8 +44,8 @@ Run `uv run centaur check` first to see what would change. It writes nothing.
 1. Install **Git** and **uv**. Optional: **omp** for agent use, **Ollama** with `gemma4:12b` for `sys1`.
 2. Clone and run:
    ```bash
-   git clone https://github.com/mariobatali/centaur_t3.git
-   cd centaur_t3
+   git clone https://github.com/mariobatali/centaur.git
+   cd centaur
    uv sync
    uv run centaur bootstrap --profile linux-server
    ```
@@ -79,7 +79,7 @@ uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"
 ```
 
 ## Repository layout
-- `centaur_t3/`: Python package and `centaur` CLI
+- `centaur/`: Python package and `centaur` CLI
 - `core/FLOW.md`, `core/skills.json`: portable rules and the skill manifest
 - `skills/`: the three local AMS skills
 - `profiles/`: `example-windows` template and `linux-server` overlay
@@ -96,6 +96,7 @@ uv run centaur check
 The tests also block personal home-directory paths from shipping in the rules, overlays, and figures, and keep `core/FLOW.md` under 10 KB.
 
 ## Changelog
+- **1.3.0**: Renamed to `centaur` (GitHub repo, Python project, and package; was `centaur_t3`). Rule blocks are now `CENTAUR:BEGIN/END` and the saved profile file is `~/.centaur_profile`. Old `CENTAUR_T3` blocks and `~/.centaur_t3_profile` are still recognized and migrate on the next `sync-rules`.
 - **1.2.0**: Sourced git wiki recall (`centaur wiki`). Tern runtime lane and 3-family rules. A strict 4-model panel tiered by effort (`gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, `opus`). New architecture figures, doc leak checks, and a 10 KB FLOW budget test.
 - **1.1.0**: Removed Hindsight. Memory is git-only.
 - **1.0.0**: Initial public release.

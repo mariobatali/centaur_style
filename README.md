@@ -1,63 +1,104 @@
-# `centaur-t3`: Cross-Platform Tern, T3 Code & OMP Control Plane
+# `centaur-t3`: one rulebook for Gemini, Codex, and Claude agents
 
-`centaur_t3` is a pure-Python (`uv`, stdlib-only) control plane for **Tern**, **Windows T3 Code**, and **Linux compute servers with OMP (`oh-my-pi`)**. It unifies global agent rules, six cross-provider skills, git-only sourced wiki recall, and local System-1 (`gemma4:12b`) gating across Antigravity (Gemini), Codex (GPT), Claude, and OMP.
+`centaur_t3` is a small control plane for people who run several coding agents side by side. It keeps one set of global rules and skills in git and installs them into each agent's home folder, so Gemini (Antigravity), GPT (Codex), Claude, and OMP (`oh-my-pi`) all work from the same playbook. It runs under **Tern**, **T3 Code** on Windows, and **OMP** on headless Linux.
+
+It is pure Python (3.12+, stdlib only, run through `uv`), has no server or database, and every check mode is read-only.
 
 ![Centaur Flow Runtime Architecture](docs/architecture.svg)
 
-*See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for both architecture diagrams (control-plane sync and 3-family runtime loop) plus day-to-day commands.*
+*[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) has both architecture diagrams (control-plane sync and the 3-family runtime loop). [`docs/PLAYBOOK.md`](./docs/PLAYBOOK.md) covers day-to-day use.*
 
-## Repository Layout
-- `centaur_t3/`: Python package & `centaur` CLI (`uv run centaur ...`)
-- `core/FLOW.md` & `core/skills.json`: 100% portable rules & 6-skill manifest
-- `skills/`: 3 local AMS skills (`ams-debate`, `ams-judge`, `harness-rsi`)
-- `profiles/example-windows/`: Generic Windows Tern / T3 Code profile template
-- `profiles/linux-server/`: Headless Linux + OMP (`oh-my-pi`) overlay
-- `docs/`: [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`PLAYBOOK.md`](./docs/PLAYBOOK.md), [`WIKI.md`](./docs/WIKI.md), and vector figures ([`control_plane_sync.svg`](./docs/control_plane_sync.svg), [`architecture.svg`](./docs/architecture.svg))
-- `tests/`: unit tests (`uv run python -m unittest discover -s tests -v`)
+## What you get
+- **One global rulebook** ([`core/FLOW.md`](./core/FLOW.md), capped at 10 KB): model routing, delegation topologies, quota rules, and a standard dispatch header. It is installed as a marked block, so your other text in those files is left alone.
+- **Six skills** linked into every agent: three local ones built on Agent Management Science (AMS) ideas, plus three pulled from upstream repos (see [`core/skills.json`](./core/skills.json)).
+  - `ams-debate`: isolated explorers from different model families, then a synthesis that keeps their disagreements visible.
+  - `ams-judge`: a fresh cross-family judge reads the raw diff, reruns checks, and tests at least one counterfactual.
+  - `harness-rsi`: a recursive self-improvement loop for the harness itself, with blind A/B selection and a git ledger.
+  - `socratic-tutor` (Jane Street), `avoid-ai-writing` (Conor Bronsdon), `extract-taste` (ibelick).
+- **Machine profiles**: a small overlay per machine (Windows T3 Code, Linux + OMP) appended to the shared rules. Private profiles stay outside this repo.
+- **`centaur wiki`**: optional read-only lookup and lint over a private Markdown wiki.
+- **`centaur sys1`**: optional local yes/no gate on a screenshot, using Ollama `gemma4:12b`, that abstains when unsure.
+
+## What `bootstrap` touches
+| Target | What happens |
+|---|---|
+| `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, `~/.omp/agent/AGENTS.md` | Replaces only the `<!-- CENTAUR_T3:BEGIN … -->` … `<!-- CENTAUR_T3:END -->` block, adding it if missing. OMP is skipped unless it is installed. |
+| `~/.claude/skills`, `~/.gemini/config/skills`, `~/.agents/skills`, `~/.omp/agent/skills` | Links each skill (symlinks on POSIX, directory junctions on Windows). |
+| `../_toolchains/skills/_repos` (or `$CENTAUR_TOOLCHAINS_ROOT`) | Clones the three upstream skill repos. |
+| `~/.t3/userdata/themes` | Copies a profile's `theme/` files, if it has any. Skipped when either is absent. |
+
+Run `uv run centaur check` first to see what would change. It writes nothing.
 
 ## Quickstart: Windows (T3 Code)
-1. Install **Git**, **uv**, and **T3 Code**. Install **Ollama** with `gemma4:12b` for the optional `sys1` gate.
-2. Clone `https://github.com/mariobatali/centaur_t3.git` into your workspace and run:
+1. Install **Git**, **uv**, and **T3 Code**. For the optional `sys1` gate, also install **Ollama** with `gemma4:12b`.
+2. Clone the repo into your workspace and run:
    ```powershell
+   git clone https://github.com/mariobatali/centaur_t3.git
+   cd centaur_t3
    uv sync
+   uv run centaur check
    uv run centaur bootstrap --profile example-windows
    ```
-3. Audit anytime:
-   ```powershell
-   uv run centaur check
-   ```
 
-## Private Machine Profiles
-Keep machine-specific paths, project manifests, and themes out of this repo:
-- **Local gitignored override:** copy `profiles/example-windows` to `profiles.local/<your-machine>/` and set `CENTAUR_PROFILE=<your-machine>`.
-- **External private repo:** point `CENTAUR_PROFILES_DIR` at a directory in your own private config repo (lookup order: `$CENTAUR_PROFILES_DIR/<profile>` → `profiles.local/<profile>` → `profiles/<profile>`).
-
-## Quickstart: Linux Compute Server + OMP (`oh-my-pi`)
-1. Install **Git** and **uv**. For the optional integrations, install **omp** for agent use or **Ollama** with `gemma4:12b` for `sys1`.
-2. Clone `https://github.com/mariobatali/centaur_t3.git` and run:
+## Quickstart: Linux compute server + OMP (`oh-my-pi`)
+1. Install **Git** and **uv**. Optional: **omp** for agent use, **Ollama** with `gemma4:12b` for `sys1`.
+2. Clone and run:
    ```bash
+   git clone https://github.com/mariobatali/centaur_t3.git
+   cd centaur_t3
    uv sync
    uv run centaur bootstrap --profile linux-server
    ```
-   - Headless-safe: automatically skips T3 Desktop theme assets when `~/.t3/userdata` is absent.
-   - Syncs user rules to `~/.omp/agent/AGENTS.md` and links skills in `~/.omp/agent/skills` whenever `~/.omp` or `omp` is present.
+   Headless-safe: T3 theme assets are skipped when `~/.t3/userdata` is absent, and OMP rules and skills are wired only when `~/.omp` or `omp` exists.
 
-## Project Memory
+## Make it yours
+`core/FLOW.md` is the author's working setup, not a neutral default. It assumes a Google AI Pro + ChatGPT Plus + Claude Pro panel and specific model names. Before you bootstrap, fork the repo and edit:
+- the **Models** table and quota rules in `core/FLOW.md` to match your subscriptions;
+- **Working with the owner** in `core/FLOW.md` to match how you like to work;
+- `core/skills.json` to add or drop skills.
 
-Memory is git-only. Keep durable taste rules, lessons, and decisions in each repo's `AGENTS.md` and commit history. Use `t3_thread_search`/`t3_thread_read` (T3), `delegate_status` (Tern), and `git log` to catch up. The `harness-rsi` skill defines the repo-local hillclimb ledger.
+Keep machine-specific paths, project lists, and themes out of the shared repo:
+- **Local, gitignored:** copy `profiles/example-windows` to `profiles.local/<your-machine>/` and set `CENTAUR_PROFILE=<your-machine>`.
+- **External private repo:** point `CENTAUR_PROFILES_DIR` at a folder in your own private config repo.
+
+Profile lookup order: `$CENTAUR_PROFILES_DIR/<profile>` → `profiles.local/<profile>` → `profiles/<profile>`.
+
+## Project memory
+Memory is git-only. Keep durable taste rules, lessons, and decisions in each repo's `AGENTS.md` and commit history. Catch up with `t3_thread_search`/`t3_thread_read` (T3), `delegate_status` (Tern), and `git log`. The `harness-rsi` skill defines the repo-local hillclimb ledger.
 
 For a private, searchable [Markdown wiki](docs/WIKI.md), put its directory path in the active profile's `wiki.path`. The CLI reads files directly. It needs no database, model, or background process.
 
-## Common Commands
+## Common commands
 ```bash
 uv run centaur check                  # read-only audit of rules, skills, theme and configured wiki
+uv run centaur sync-rules             # install core/FLOW.md + profile overlay for Claude, Gemini, Codex, and OMP
+uv run centaur sync-skills [--update] # link the 6 skills (symlinks on POSIX, junctions on Windows)
 uv run centaur wiki brief --project demo "build cache"
 uv run centaur wiki lint
-uv run centaur sync-rules             # install core/FLOW.md + profile overlay for Claude, Gemini, Codex, and OMP
-uv run centaur sync-skills [--update] # link 6 skills (symlinks on POSIX, junctions on Windows)
 uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"
 ```
 
-## Changelog
+## Repository layout
+- `centaur_t3/`: Python package and `centaur` CLI
+- `core/FLOW.md`, `core/skills.json`: portable rules and the skill manifest
+- `skills/`: the three local AMS skills
+- `profiles/`: `example-windows` template and `linux-server` overlay
+- `docs/`: [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`PLAYBOOK.md`](./docs/PLAYBOOK.md), [`WIKI.md`](./docs/WIKI.md), and the two SVG figures
+- `tests/`: unit tests
+- `AGENTS.md` / `CLAUDE.md`: instructions for agents working on this repo
 
-- **1.1.0** — Removed Hindsight. Memory is git-only.
+## Contributing
+Issues and PRs are welcome. Before opening a PR:
+```bash
+uv run python -m unittest discover -s tests -v
+uv run centaur check
+```
+The tests also block personal home-directory paths from shipping in the rules, overlays, and figures, and keep `core/FLOW.md` under 10 KB.
+
+## Changelog
+- **1.2.0**: Sourced git wiki recall (`centaur wiki`). Tern runtime lane and 3-family rules. A strict 4-model panel tiered by effort (`gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, `opus`). New architecture figures, doc leak checks, and a 10 KB FLOW budget test.
+- **1.1.0**: Removed Hindsight. Memory is git-only.
+- **1.0.0**: Initial public release.
+
+## License
+[MIT](./LICENSE)

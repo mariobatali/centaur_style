@@ -1,6 +1,6 @@
-# `centaur`: one rulebook for Gemini, Codex, and Claude agents
+# `centaur_style`: one rulebook for Gemini, Codex, and Claude agents
 
-`centaur` is a small control plane for people who run several coding agents side by side. It keeps one set of global rules and skills in git and installs them into each agent's home folder, so Gemini (Antigravity), GPT (Codex), Claude, and OMP (`oh-my-pi`) all work from the same playbook. It runs under **Tern**, **T3 Code** on Windows, and **OMP** on headless Linux.
+**Centaur Style** is a small control plane for people who run several coding agents side by side. It keeps one set of global rules and skills in git and installs them into each agent's home folder, so Gemini (Antigravity), GPT (Codex), Claude, and OMP (`oh-my-pi`) all work from the same playbook. It runs under **Tern**, **T3 Code** on Windows, and **OMP** on headless Linux.
 
 It is pure Python (3.12+, stdlib only, run through `uv`), has no server or database, and every check mode is read-only.
 
@@ -33,8 +33,8 @@ Run `uv run centaur check` first to see what would change. It writes nothing.
 1. Install **Git**, **uv**, and **T3 Code**. For the optional `sys1` gate, also install **Ollama** with `gemma4:12b`.
 2. Clone the repo into your workspace and run:
    ```powershell
-   git clone https://github.com/mariobatali/centaur.git
-   cd centaur
+   git clone https://github.com/mariobatali/centaur_style.git
+   cd centaur_style
    uv sync
    uv run centaur check
    uv run centaur bootstrap --profile example-windows
@@ -44,8 +44,8 @@ Run `uv run centaur check` first to see what would change. It writes nothing.
 1. Install **Git** and **uv**. Optional: **omp** for agent use, **Ollama** with `gemma4:12b` for `sys1`.
 2. Clone and run:
    ```bash
-   git clone https://github.com/mariobatali/centaur.git
-   cd centaur
+   git clone https://github.com/mariobatali/centaur_style.git
+   cd centaur_style
    uv sync
    uv run centaur bootstrap --profile linux-server
    ```
@@ -79,7 +79,7 @@ uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"
 ```
 
 ## Repository layout
-- `centaur/`: Python package and `centaur` CLI
+- `centaur_style/`: Python package behind the `centaur` CLI (module map in [`AGENTS.md`](./AGENTS.md))
 - `core/FLOW.md`, `core/skills.json`: portable rules and the skill manifest
 - `skills/`: the three local AMS skills
 - `profiles/`: `example-windows` template and `linux-server` overlay
@@ -96,7 +96,8 @@ uv run centaur check
 The tests also block personal home-directory paths from shipping in the rules, overlays, and figures, and keep `core/FLOW.md` under 10 KB.
 
 ## Changelog
-- **1.3.0**: Renamed to `centaur` (GitHub repo, Python project, and package; was `centaur_t3`). Rule blocks are now `CENTAUR:BEGIN/END` and the saved profile file is `~/.centaur_profile`. Old `CENTAUR_T3` blocks and `~/.centaur_t3_profile` are still recognized and migrate on the next `sync-rules`.
+- **1.4.0**: Renamed to `centaur_style` (GitHub repo, T3 project, Python project `centaur-style`, package `centaur_style`; the CLI is still `centaur`). Engineering cleanup: shared `fsutil` (links, atomic writes) and `report.Audit` (one check-vs-install policy) replace about ten copy-pasted branches; theme sync moved out of `bootstrap`; `sys1` primitives own their prompts and decisions; the CLI shares `--profile`/`--check` options.
+- **1.3.0**: Renamed from `centaur_t3` to `centaur`. Rule blocks are now `CENTAUR:BEGIN/END` and the saved profile file is `~/.centaur_profile`. Old `CENTAUR_T3` blocks and `~/.centaur_t3_profile` are still recognized and migrate on the next `sync-rules`.
 - **1.2.0**: Sourced git wiki recall (`centaur wiki`). Tern runtime lane and 3-family rules. A strict 4-model panel tiered by effort (`gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, `opus`). New architecture figures, doc leak checks, and a 10 KB FLOW budget test.
 - **1.1.0**: Removed Hindsight. Memory is git-only.
 - **1.0.0**: Initial public release.

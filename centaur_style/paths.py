@@ -1,4 +1,4 @@
-"""OS-agnostic path, toolchain, and profile resolution for Centaur."""
+"""OS-agnostic path, toolchain, and profile resolution."""
 
 from __future__ import annotations
 
@@ -26,12 +26,12 @@ def check_not_linked_worktree(repo_root: Path) -> None:
 
 
 def get_repo_root() -> Path:
-    """Return the root directory of the centaur repository checkout."""
+    """Return the root directory of this repository checkout."""
     return Path(__file__).resolve().parent.parent
 
 
 def get_workspace_root(repo_root: Path | None = None) -> Path:
-    """Return the parent workspace directory containing the centaur checkout."""
+    """Return the parent workspace directory containing this checkout."""
     root = repo_root or get_repo_root()
     return root.resolve().parent
 
@@ -129,10 +129,16 @@ def omp_installed(home: Path | None = None) -> bool:
     return shutil.which("omp") is not None
 
 
+def join_rel(base: Path, raw: str) -> Path:
+    """Join a manifest path written with / or \\ onto base; absolute paths pass through."""
+    rel = raw.replace("\\", "/")
+    if Path(rel).is_absolute():
+        return Path(rel)
+    return base.joinpath(*[part for part in rel.split("/") if part and part != "."])
+
+
 def expand_home_path(raw: str, home: Path | None = None) -> Path:
     """Expand a leading ~/ or ~\\ against the given home directory."""
-    home_dir = home or get_home()
     if raw.startswith("~/") or raw.startswith("~\\"):
-        rel = raw[2:].replace("\\", "/")
-        return home_dir.joinpath(*[p for p in rel.split("/") if p])
+        return join_rel(home or get_home(), raw[2:])
     return Path(raw).expanduser()

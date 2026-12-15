@@ -40,20 +40,75 @@ from pathlib import Path
 from typing import Any
 
 
+OLLAMA_HOST = "http://127.0.0.1:11434"
+DEFAULT_MODEL = "gemma4:12b"
+
+
+def ollama_available(timeout: float = 2.0) -> bool:
+    """True when a local Ollama server answers."""
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_HOST}/api/tags", timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _with_state(state: str, body: str) -> str:
+    return f"STATE:\n{state}\n\n{body}" if state else body
+
+
 @dataclass
 class Noul:
+    """Calibrated binary Yes/No: P(True) compared against threshold."""
+
     question: str
     threshold: float = 0.5
+    kind = "noul"
+    empty = {"value": None, "probability_true": None}
+
+    def prompts(self, state: str) -> tuple[str, str]:
+        return ("System 1 binary classifier. Respond with ONLY one letter: Y or N.",
+                _with_state(state, f"QUESTION: {self.question}\nAnswer (Y or N):"))
+
+    def labels(self) -> dict[str, list[str]]:
+        return {"True": ["Y", "YES", "TRUE", "1"], "False": ["N", "NO", "FALSE", "0"]}
+
+    def decide(self, dist: dict[str, float]) -> dict[str, Any]:
+        value = dist["True"] >= self.threshold
+        return {"value": value, "probability_true": round(dist["True"], 4),
+                "confidence": round(dist["True"] if value else dist["False"], 4)}
 
 
 @dataclass
 class Choice:
+    """Calibrated distribution over lettered options."""
+
     options: list[str]
     question: str = "Select the single best category."
+    kind = "choice"
+    empty = {"value": None, "distribution": {}}
+
+    def _letters(self) -> list[str]:
+        return [chr(ord("A") + i) for i in range(len(self.options))]
+
+    def prompts(self, state: str) -> tuple[str, str]:
+        letters = self._letters()
+        opts = "\n".join(f"{letter}) {option}" for letter, option in zip(letters, self.options))
+        return (f"System 1 classifier. Respond with ONLY one capital letter ({', '.join(letters)}).",
+                _with_state(state, f"QUESTION: {self.question}\nOPTIONS:\n{opts}\nLetter:"))
+
+    def labels(self) -> dict[str, list[str]]:
+        return {option: [letter, f"{letter})", option.upper()] for letter, option in zip(self._letters(), self.options)}
+
+    def decide(self, dist: dict[str, float]) -> dict[str, Any]:
+        best, p = max(dist.items(), key=lambda kv: kv[1])
+        return {"value": best, "confidence": round(p, 4), "distribution": {k: round(v, 4) for k, v in dist.items()}}
 
 
 @dataclass
 class Score:
+    """Expected 1..5 rubric score, with entropy-based confidence."""
+
     question: str
     rubric: str = (
         "1 = Completely fails or contradicts the requirement\n"
@@ -62,6 +117,23 @@ class Score:
         "4 = Good quality with minor flaws\n"
         "5 = Exemplary and exact"
     )
+    kind = "score"
+    empty = {"raw_score": None, "normalized_score": None, "distribution": {}}
+
+    def prompts(self, state: str) -> tuple[str, str]:
+        return ("System 1 rubric grader. Respond with ONLY one digit: 1, 2, 3, 4, or 5.",
+                _with_state(state, f"CRITERION: {self.question}\nRUBRIC:\n{self.rubric}\nDigit (1-5):"))
+
+    def labels(self) -> dict[str, list[str]]:
+        return {str(d): [str(d)] for d in range(1, 6)}
+
+    def decide(self, dist: dict[str, float]) -> dict[str, Any]:
+        probs = {int(k): v for k, v in dist.items()}
+        raw = sum(d * p for d, p in probs.items())
+        entropy = -sum(p * math.log(p + 1e-12) for p in probs.values() if p > 0)
+        return {"raw_score": round(raw, 4), "normalized_score": round((raw - 1.0) / 4.0, 4),
+                "confidence": round(max(0.0, min(1.0, 1.0 - entropy / math.log(5.0))), 4),
+                "distribution": {d: round(p, 4) for d, p in probs.items()}}
 
 
 Primitive = Noul | Choice | Score
@@ -72,8 +144,8 @@ class LocalDecisionEngine:
 
     def __init__(
         self,
-        model: str = "gemma4:12b",
-        base_url: str = "http://127.0.0.1:11434/v1",
+        model: str = DEFAULT_MODEL,
+        base_url: str = f"{OLLAMA_HOST}/v1",
         api_key: str = "ollama",
         max_workers: int = 4,
     ):
@@ -195,70 +267,17 @@ class LocalDecisionEngine:
     ) -> dict[str, Any]:
         state_str = json.dumps(state, indent=2, ensure_ascii=False) if not isinstance(state, str) else state
 
-        def abstention(kind: str, ms: float, **fields: Any) -> dict[str, Any]:
-            return {"type": kind, "abstained": True, "confidence": 0.0, "latency_ms": round(ms, 1), **fields}
-
         def run_one(item: tuple[str, Primitive]) -> tuple[str, dict[str, Any]]:
             key, q = item
-            if isinstance(q, Noul):
-                sys_p = "System 1 binary classifier. Respond with ONLY one letter: Y or N."
-                usr_p = f"STATE:\n{state_str}\n\nQUESTION: {q.question}\nAnswer (Y or N):" if state_str else f"QUESTION: {q.question}\nAnswer (Y or N):"
-                txt, lp, ms = self._single_token_logprobs(sys_p, usr_p, images=images, audios=audios)
-                dist = self._extract_probs(lp, {"True": ["Y", "YES", "TRUE", "1"], "False": ["N", "NO", "FALSE", "0"]}, txt)
-                if dist is None:
-                    return key, abstention("noul", ms, value=None, probability_true=None)
-                p_true = dist["True"]
-                val = p_true >= q.threshold
-                return key, {
-                    "type": "noul",
-                    "abstained": False,
-                    "value": val,
-                    "probability_true": round(p_true, 4),
-                    "confidence": round(p_true if val else dist["False"], 4),
-                    "latency_ms": round(ms, 1),
-                }
-            if isinstance(q, Choice):
-                letters = [chr(ord("A") + i) for i in range(len(q.options))]
-                opts = "\n".join(f"{l}) {o}" for l, o in zip(letters, q.options))
-                sys_p = f"System 1 classifier. Respond with ONLY one capital letter ({', '.join(letters)})."
-                usr_p = f"STATE:\n{state_str}\n\nQUESTION: {q.question}\nOPTIONS:\n{opts}\nLetter:"
-                txt, lp, ms = self._single_token_logprobs(sys_p, usr_p, images=images, audios=audios)
-                tmap = {o: [l, f"{l})", o.upper()] for l, o in zip(letters, q.options)}
-                dist = self._extract_probs(lp, tmap, txt)
-                if dist is None:
-                    return key, abstention("choice", ms, value=None, distribution={})
-                best_k, best_p = max(dist.items(), key=lambda kv: kv[1])
-                return key, {
-                    "type": "choice",
-                    "abstained": False,
-                    "value": best_k,
-                    "confidence": round(best_p, 4),
-                    "distribution": {k: round(v, 4) for k, v in dist.items()},
-                    "latency_ms": round(ms, 1),
-                }
-            if isinstance(q, Score):
-                sys_p = "System 1 rubric grader. Respond with ONLY one digit: 1, 2, 3, 4, or 5."
-                usr_p = f"STATE:\n{state_str}\n\nCRITERION: {q.question}\nRUBRIC:\n{q.rubric}\nDigit (1-5):"
-                txt, lp, ms = self._single_token_logprobs(sys_p, usr_p, images=images, audios=audios)
-                tmap = {str(d): [str(d)] for d in range(1, 6)}
-                probs = self._extract_probs(lp, tmap, txt)
-                if probs is None:
-                    return key, abstention("score", ms, raw_score=None, normalized_score=None, distribution={})
-                dist = {int(k): v for k, v in probs.items()}
-                raw = sum(d * p for d, p in dist.items())
-                norm = (raw - 1.0) / 4.0
-                ent = -sum(p * math.log(p + 1e-12) for p in dist.values() if p > 0)
-                conf = max(0.0, min(1.0, 1.0 - ent / math.log(5.0)))
-                return key, {
-                    "type": "score",
-                    "abstained": False,
-                    "raw_score": round(raw, 4),
-                    "normalized_score": round(norm, 4),
-                    "confidence": round(conf, 4),
-                    "distribution": {d: round(p, 4) for d, p in dist.items()},
-                    "latency_ms": round(ms, 1),
-                }
-            raise TypeError(f"Unsupported primitive: {type(q)}")
+            if not isinstance(q, (Noul, Choice, Score)):
+                raise TypeError(f"Unsupported primitive: {type(q)}")
+            system_prompt, user_prompt = q.prompts(state_str)
+            text, top, ms = self._single_token_logprobs(system_prompt, user_prompt, images=images, audios=audios)
+            dist = self._extract_probs(top, q.labels(), text)
+            if dist is None:
+                return key, {"type": q.kind, "abstained": True, "confidence": 0.0, **q.empty,
+                             "latency_ms": round(ms, 1)}
+            return key, {"type": q.kind, "abstained": False, **q.decide(dist), "latency_ms": round(ms, 1)}
 
         t0 = time.perf_counter()
         answers: dict[str, Any] = {}
@@ -275,7 +294,7 @@ class LocalDecisionEngine:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Local multimodal System-1 decision engine (Ollama gemma4:12b)",
                                  epilog="Exit 3 on abstention. Completed decisions, including rejection, exit 0.")
-    ap.add_argument("--model", default="gemma4:12b")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--state", default="", help="Text state (or '-' to read stdin)")
     ap.add_argument("--image", action="append", default=[], help="Image path (repeatable)")
     ap.add_argument("--audio", action="append", default=[], help="Audio path (repeatable)")

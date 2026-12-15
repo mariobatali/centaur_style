@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from centaur_style.fsutil import is_link
+
 LINK = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 SLUG = re.compile(r"[a-z0-9][a-z0-9_.-]*")
 MAX_BYTES = 8192
@@ -47,7 +49,7 @@ def _files(root: Path):
     for item in sorted(root.iterdir(), key=lambda p: p.name):
         if item.name.startswith("."):
             continue
-        if item.is_symlink() or item.is_junction():
+        if is_link(item):
             raise ValueError(f"linked wiki entry: {item}")
         if item.is_dir():
             yield from _files(item)
@@ -87,7 +89,7 @@ def _parse(key: str, lines: list[str], today: date) -> Page:
 
 
 def load(root: Path, today: date | None = None) -> list[Page]:
-    if not root.is_dir() or root.is_symlink() or root.is_junction():
+    if not root.is_dir() or is_link(root):
         raise ValueError(f"expected a wiki directory: {root}")
     pages = []
     links = {}

@@ -1,20 +1,30 @@
-# `centaur`: control plane
+# `centaur_style`: control plane
 
-This repo is the single source of truth for the **Centaur** setup across **Windows T3 Code** (`example-windows` or a private profile) and **Linux OMP (`oh-my-pi`)** (`linux-server`).
+This repo is the single source of truth for the **Centaur Style** setup across **Tern**, **Windows T3 Code** (`example-windows` or a private profile) and **Linux OMP (`oh-my-pi`)** (`linux-server`).
 
 ## What lives here
-- `centaur/`: pure-stdlib Python `>=3.12` package (`centaur` CLI via `uv run centaur ...`):
-  - `paths.py`: OS-agnostic repo/workspace/toolchains resolution (`CENTAUR_TOOLCHAINS_ROOT` / `../_toolchains`), external/local profile lookup (`CENTAUR_PROFILES_DIR` -> `profiles.local/` -> `profiles/`), and profile auto-detection.
-  - `rules.py`: composes `core/FLOW.md` + optional `<profile>/overlay.md` and installs `CENTAUR` blocks into `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, and `~/.omp/agent/AGENTS.md` (when OMP is installed).
-  - `skills.py`: installs 3 local + 3 upstream git skills from `core/skills.json` using POSIX symlinks or Windows directory junctions (with linked-worktree guard and non-recursive unlink) into `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`, and `~/.omp/agent/skills` (when OMP is installed).
-  - `sys1.py`: local multimodal System-1 (`Noul`/`Choice`/`Score`) gate backed by Ollama `gemma4:12b`.
-  - `bootstrap.py`: 1-command installer & unified `--check` auditor.
+- `centaur_style/`: pure-stdlib Python `>=3.12` package. The CLI is still `centaur` (`uv run centaur ...`).
+  - `paths.py`: repo/workspace/toolchains roots (`CENTAUR_TOOLCHAINS_ROOT` or `../_toolchains`), profile lookup (`CENTAUR_PROFILES_DIR` -> `profiles.local/` -> `profiles/`) and detection, `join_rel` for manifest paths, linked-worktree guard.
+  - `fsutil.py`: the only place that touches links: symlink/junction detection, non-recursive unlink, directory links, atomic text writes.
+  - `report.py`: `status()` lines and `Audit`, the one check-vs-install policy (check records drift, install raises).
+  - `rules.py`: composes `core/FLOW.md` + `<profile>/overlay.md` into a `CENTAUR` marker block for `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, and `~/.omp/agent/AGENTS.md` (when OMP is installed). Legacy `T3_FLOW` / `CENTAUR_T3` blocks are replaced in place.
+  - `skills.py`: links 3 local + 3 upstream git skills from `core/skills.json` into every provider's skills folder.
+  - `theme.py`: copies a profile's `theme/` into `~/.t3/userdata/themes`.
   - `wiki.py`: deterministic read-only Markdown lookup and lint. Keep private content and `wiki.path` in the external profile repo.
+  - `sys1.py`: local multimodal System-1 gate (`Noul`/`Choice`/`Score`, each owning its prompt and decision) on Ollama `gemma4:12b`.
+  - `bootstrap.py`: runs prerequisites, wiki, rules, skills, theme in order; `--check` audits all and reports every issue.
+  - `cli.py`: argument parsing and dispatch only.
+
+## Engineering rules
+- Each sync step takes `check`, writes nothing in check mode, and reports through `report.Audit`. Don't reintroduce per-branch `if check: print ... else: raise` blocks.
+- New filesystem link or replace logic goes in `fsutil.py`; never call `Path.is_junction()` / `shutil.rmtree` on link paths elsewhere.
+- Validate every input before the first global write (see `sync_rules` and `bootstrap`).
+- Stdlib only. Keep `core/FLOW.md` <= 10 KB (enforced by tests).
 - `core/FLOW.md`: 100% portable global rules (≤ 10 KB; zero machine-specific paths).
 - `core/skills.json`: manifest for all 6 global skills.
 - `profiles/example-windows/`: generic Windows T3 Code profile template (keep personal profiles in gitignored `profiles.local/` or `$CENTAUR_PROFILES_DIR`).
 - `profiles/linux-server/`: headless Linux + OMP (`oh-my-pi`) overlay.
-- `docs/`: `ARCHITECTURE.md`, `architecture.svg`, `PLAYBOOK.md`.
+- `docs/`: `ARCHITECTURE.md`, `PLAYBOOK.md`, `WIKI.md`, and the two SVG figures.
 
 ## Project memory
 

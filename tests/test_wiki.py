@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur import bootstrap, cli, skills, wiki
+from centaur_style import bootstrap, cli, fsutil, wiki
 
 
 class WikiTests(unittest.TestCase):
@@ -78,12 +78,12 @@ class WikiTests(unittest.TestCase):
         outside = self.base / "elsewhere"
         outside.mkdir()
         link = self.root / "jump"
-        skills._create_link(link, outside)
+        fsutil.create_dir_link(link, outside)
         try:
             with self.assertRaisesRegex(ValueError, "linked wiki entry"):
                 wiki.load(self.root)
         finally:
-            skills.unlink_non_recursive(link)
+            fsutil.unlink_non_recursive(link)
         self.assertTrue(outside.exists())
 
     def test_profile_resolution_and_check_without_network_or_global_writes(self):
@@ -95,7 +95,7 @@ class WikiTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"CENTAUR_PROFILES_DIR": str(profile.parent)}),
             patch.object(bootstrap.shutil, "which", return_value="present"),
-            patch.object(bootstrap.urllib.request, "urlopen", side_effect=TimeoutError),
+            patch.object(bootstrap, "ollama_available", return_value=False),
             patch.object(bootstrap.skills, "sync_skills", return_value=0),
             patch.object(bootstrap.rules, "sync_rules", return_value=0),
             contextlib.redirect_stdout(io.StringIO()),

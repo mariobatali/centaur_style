@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur import bootstrap, cli, paths, rules, skills
+from centaur_style import bootstrap, cli, fsutil, paths, rules, skills
 
 
 class HarnessTests(unittest.TestCase):
@@ -80,14 +80,14 @@ class HarnessTests(unittest.TestCase):
         sentinel.write_text("keep", encoding="utf-8")
         link = self.home / ".t3" / "userdata" / "themes"
         link.parent.mkdir(parents=True)
-        skills._create_link(link, outside)
-        self.addCleanup(skills.unlink_non_recursive, link)
+        fsutil.create_dir_link(link, outside)
+        self.addCleanup(fsutil.unlink_non_recursive, link)
         with (
             patch.object(bootstrap, "get_profile_dir", return_value=profile),
             patch.object(bootstrap.shutil, "which", return_value="available"),
             patch.object(rules, "sync_rules", side_effect=[1, 0]),
             patch.object(skills, "sync_skills", return_value=0),
-            patch.object(bootstrap.urllib.request, "urlopen", side_effect=TimeoutError),
+            patch.object(bootstrap, "ollama_available", return_value=False),
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
             self.assertEqual(bootstrap.run_bootstrap(check=True, home=self.home, profile="demo"), 1)
@@ -100,9 +100,9 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
 
     def test_relative_link_resolution_uses_link_parent(self):
-        with patch.object(skills.os, "readlink", return_value="../source"):
-            self.assertEqual(skills._read_link_target(self.home / "skills" / "link"),
-                             skills._norm_path(self.home / "source"))
+        with patch.object(fsutil.os, "readlink", return_value="../source"):
+            self.assertEqual(fsutil.read_link_target(self.home / "skills" / "link"),
+                             fsutil.norm_path(self.home / "source"))
 
     def test_cli_reports_errors_and_sys1_leaves_argv_alone(self):
         original = sys.argv[:]

@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
-from centaur import bootstrap, paths, rules, skills
+from centaur_style import bootstrap, fsutil, paths, rules, skills
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -180,21 +180,21 @@ class SkillsTests(unittest.TestCase):
     def test_windows_reparse_point_fallback_detects_and_unlinks_junctions(self):
         junction = Path("skill-junction")
         with (
-            patch.object(skills.os, "name", "nt"),
-            patch.object(skills.os.path, "islink", return_value=False),
-            patch.object(skills.os.path, "isjunction", None, create=True),
-            patch.object(skills.os, "lstat") as lstat,
-            patch.object(skills.os, "rmdir") as rmdir,
+            patch.object(fsutil.os, "name", "nt"),
+            patch.object(fsutil.os.path, "islink", return_value=False),
+            patch.object(fsutil.os.path, "isjunction", None, create=True),
+            patch.object(fsutil.os, "lstat") as lstat,
+            patch.object(fsutil.os, "rmdir") as rmdir,
         ):
             lstat.return_value.st_file_attributes = stat.FILE_ATTRIBUTE_REPARSE_POINT
-            self.assertTrue(skills._is_link_or_junction(junction))
-            skills.unlink_non_recursive(junction)
+            self.assertTrue(fsutil.is_link(junction))
+            fsutil.unlink_non_recursive(junction)
             rmdir.assert_called_once_with(junction)
 
             lstat.return_value.st_file_attributes = stat.FILE_ATTRIBUTE_DIRECTORY
-            self.assertFalse(skills._is_link_or_junction(junction))
+            self.assertFalse(fsutil.is_link(junction))
             with self.assertRaises(RuntimeError):
-                skills.unlink_non_recursive(junction)
+                fsutil.unlink_non_recursive(junction)
             rmdir.assert_called_once()
 
     def test_skills_sync_check_non_recursive_unlink_and_omp_wiring(self):
@@ -229,7 +229,7 @@ class SkillsTests(unittest.TestCase):
             gem_skills = fake_home / ".gemini" / "config" / "skills"
             gem_skills.mkdir(parents=True)
             stale_link = gem_skills / "demo-skill"
-            skills._create_link(stale_link, (fake_repo / "skills" / "old-target").resolve())
+            fsutil.create_dir_link(stale_link, (fake_repo / "skills" / "old-target").resolve())
 
             # Check should detect drift
             self.assertEqual(
@@ -255,7 +255,7 @@ class BootstrapTests(unittest.TestCase):
         script = """
 import sys
 from unittest.mock import patch
-from centaur import bootstrap, cli
+from centaur_style import bootstrap, cli
 
 assert sys.stdout.encoding == 'cp1252'
 assert sys.flags.utf8_mode == 0
@@ -263,7 +263,7 @@ with (
     patch.object(bootstrap.shutil, 'which', return_value='available'),
     patch.object(bootstrap.rules, 'sync_rules', return_value=0),
     patch.object(bootstrap.skills, 'sync_skills', return_value=0),
-    patch.object(bootstrap.urllib.request, 'urlopen', side_effect=TimeoutError),
+    patch.object(bootstrap, 'ollama_available', return_value=False),
 ):
     raise SystemExit(cli.main(['check', '--profile', 'core']))
 """
@@ -281,8 +281,8 @@ with (
             home = Path(tmp)
             with (
                 patch.object(bootstrap.shutil, "which", return_value=None),
-                patch.object(bootstrap.urllib.request, "urlopen", side_effect=TimeoutError),
-                patch.object(skills.subprocess, "run", side_effect=FileNotFoundError("git")) as run,
+                patch.object(bootstrap, "ollama_available", return_value=False),
+                patch.object(paths.subprocess, "run", side_effect=FileNotFoundError("git")) as run,
             ):
                 rc = bootstrap.run_bootstrap(check=True, profile="core", repo_root=REPO_ROOT, home=home)
                 run.assert_called_once()
@@ -295,9 +295,9 @@ with (
     def test_bootstrap_check_aggregates_failures_and_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
-            with patch("centaur.bootstrap.rules.sync_rules", return_value=1), patch(
-                "centaur.bootstrap.skills.sync_skills", return_value=1
-            ), patch.object(bootstrap.urllib.request, "urlopen", side_effect=TimeoutError):
+            with patch("centaur_style.bootstrap.rules.sync_rules", return_value=1), patch(
+                "centaur_style.bootstrap.skills.sync_skills", return_value=1
+            ), patch.object(bootstrap, "ollama_available", return_value=False):
                 rc = bootstrap.run_bootstrap(
                     check=True,
                     profile="linux-server",

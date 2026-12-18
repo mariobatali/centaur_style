@@ -61,9 +61,20 @@ def compose_rules(
     for name, value in variables.items():
         body = body.replace(name, value)
 
+    overlay_path = prof_dir / "overlay.md" if prof_dir is not None else None
+    if overlay_path is not None and overlay_path.is_file():
+        resolved_overlay = overlay_path.resolve()
+        try:
+            overlay_hint = resolved_overlay.relative_to(r_root).as_posix()
+        except ValueError:
+            overlay_hint = str(resolved_overlay)
+        edit_hint = f"edit core/FLOW.md or {overlay_hint}"
+    else:
+        edit_hint = "edit core/FLOW.md"
+
     begin = (
         f"<!-- {MARKER}:BEGIN generated from centaur_style (profile: {prof}); "
-        f"edit core/FLOW.md or profiles/{prof}/overlay.md, then run uv run centaur sync-rules -->"
+        f"{edit_hint}, then run uv run centaur sync-rules -->"
     )
     return prof, f"{begin}\n{body}\n<!-- {MARKER}:END -->"
 

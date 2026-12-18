@@ -99,13 +99,23 @@ class PortabilityTests(unittest.TestCase):
             (ext_profiles / "demo" / "overlay.md").write_text("Profile dir: {{PROFILE_DIR}}\n", encoding="utf-8")
 
             with patch.dict(os.environ, {"CENTAUR_PROFILES_DIR": str(ext_profiles)}, clear=False):
-                self.assertEqual(paths.get_profile_dir("demo", repo_root=fake_repo), (ext_profiles / "demo").resolve())
+                ext_dir = (ext_profiles / "demo").resolve()
+                ext_overlay = ext_dir / "overlay.md"
+                self.assertEqual(paths.get_profile_dir("demo", repo_root=fake_repo), ext_dir)
                 prof, block = rules.compose_rules(profile="demo", repo_root=fake_repo, home=tmp_path)
                 self.assertEqual(prof, "demo")
-                self.assertIn(str((ext_profiles / "demo").resolve()), block)
+                self.assertIn(str(ext_dir), block)
+                begin_line = block.splitlines()[0]
+                self.assertIn(f"edit core/FLOW.md or {ext_overlay}", begin_line)
+                self.assertNotIn("profiles/demo/overlay.md", begin_line)
 
             with patch.dict(os.environ, {"CENTAUR_PROFILES_DIR": ""}, clear=False):
                 self.assertEqual(paths.get_profile_dir("demo", repo_root=fake_repo), fake_repo / "profiles.local" / "demo")
+                _, local_block = rules.compose_rules(profile="demo", repo_root=fake_repo, home=tmp_path)
+                self.assertIn("edit core/FLOW.md, then run", local_block.splitlines()[0])
+
+            _, core_block = rules.compose_rules(profile="core", repo_root=fake_repo, home=tmp_path)
+            self.assertIn("edit core/FLOW.md, then run", core_block.splitlines()[0])
 
 
 class RulesTests(unittest.TestCase):

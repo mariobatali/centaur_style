@@ -28,7 +28,7 @@ This repo is the single source of truth for the **Centaur Style** setup across *
 
 ## Project memory
 
-Memory is git-only. Keep durable taste rules, lessons, and decisions in the repo's `AGENTS.md` and commit history. Catch up with `t3_thread_search`, `t3_thread_read`, and `git log`. Keep hillclimb ledgers as defined by `harness-rsi`.
+Durable standing rules & decisions live in git (+ private wiki) and commit history; optional local OMP session index via `sharpshooter` (evidence only, git/checkout wins). Catch up with `t3_thread_search`, `t3_thread_read`, and `git log`. Keep hillclimb ledgers as defined by `harness-rsi`.
 
 ## Keeping a private T3 manifest true
 If your private profile keeps a `t3_manifest.json`, never hand-edit it to describe a change you hope happened. After any T3 project, script, or theme change, regenerate it:

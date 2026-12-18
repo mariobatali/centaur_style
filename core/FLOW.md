@@ -61,6 +61,7 @@ Synced via `uv run centaur sync-skills` to `~/.gemini/config/skills`, `~/.claude
 - **`ams-debate`** — decoupled multi-family exploration & synthesis.
 - **`ams-judge`** — cross-family diff/visual audit & counterfactual verification.
 - **`harness-rsi`** — Harness² × AMS RSI (`flow:rsi`, `t3:rsi`, `t3:hillclimb`): trace-driven `INV`/`DOM` propose, blind contrastive selection (`KEEP_BASE` valid), git ledger.
+- **`workspace-health`** — read-only weekly disk/worktree/git/sync health scorecard & remediation prompts.
 - **`socratic-tutor`** *(Jane Street)* — strict Socratic tutoring (`teach me`/`quiz me`/`drill me`).
 - **`avoid-ai-writing`** *(Conor Bronsdon)* — prose audit with bundled Node detector.
 - **`extract-taste`** *(ibelick)* — extract visual references into a coded canvas.

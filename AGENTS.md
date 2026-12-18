@@ -8,7 +8,7 @@ This repo is the single source of truth for the **Centaur Style** setup across *
   - `fsutil.py`: the only place that touches links: symlink/junction detection, non-recursive unlink, directory links, atomic text writes.
   - `report.py`: `status()` lines and `Audit`, the one check-vs-install policy (check records drift, install raises).
   - `rules.py`: composes `core/FLOW.md` + `<profile>/overlay.md` into a `CENTAUR` marker block for `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, and `~/.omp/agent/AGENTS.md` (when OMP is installed). Legacy `T3_FLOW` / `CENTAUR_T3` blocks are replaced in place.
-  - `skills.py`: links 3 local + 3 upstream git skills from `core/skills.json` into every provider's skills folder.
+  - `skills.py`: links 4 local + 3 upstream git skills from `core/skills.json` into every provider's skills folder.
   - `theme.py`: copies a profile's `theme/` into `~/.t3/userdata/themes`.
   - `wiki.py`: deterministic read-only Markdown lookup and lint. Keep private content and `wiki.path` in the external profile repo.
   - `sys1.py`: local multimodal System-1 gate (`Noul`/`Choice`/`Score`, each owning its prompt and decision) on Ollama `gemma4:12b`.
@@ -21,7 +21,7 @@ This repo is the single source of truth for the **Centaur Style** setup across *
 - Validate every input before the first global write (see `sync_rules` and `bootstrap`).
 - Stdlib only. Keep `core/FLOW.md` <= 10 KB (enforced by tests).
 - `core/FLOW.md`: 100% portable global rules (≤ 10 KB; zero machine-specific paths).
-- `core/skills.json`: manifest for all 6 global skills.
+- `core/skills.json`: manifest for all 7 global skills.
 - `profiles/example-windows/`: generic Windows T3 Code profile template (keep personal profiles in gitignored `profiles.local/` or `$CENTAUR_PROFILES_DIR`).
 - `profiles/linux-server/`: headless Linux + OMP (`oh-my-pi`) overlay.
 - `docs/`: `ARCHITECTURE.md`, `PLAYBOOK.md`, `WIKI.md`, and the two SVG figures.

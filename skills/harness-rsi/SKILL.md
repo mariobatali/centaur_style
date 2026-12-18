@@ -5,7 +5,7 @@ description: >-
   centaur_style (core/FLOW.md, skills, the centaur_style package, sys1) or any repo's agent
   harness. Uses trace-driven INV vs DOM proposals, blind anonymous contrastive
   selection (KEEP_BASE allowed), counterfactual verification, and confounded-safe
-  Experience reflection in a git ledger. Trigger: 't3:rsi', 't3:hillclimb',
+  Experience reflection in a git ledger. Trigger: 'flow:rsi', 'flow:hillclimb',
   'improve the harness', 'run an RSI round'.
 ---
 

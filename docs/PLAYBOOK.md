@@ -1,12 +1,12 @@
-# Centaur Flow Playbook
+# Centaur Style Playbook
 
 Practical patterns for running the **strict 4-model, 3-family panel** — **Google Pro (Antigravity: `gemini-4-neon` + `gemini-4-hydrogen`)**, **ChatGPT Plus (Codex: `gpt-6.3-astra`)**, and **Claude Pro (`opus` 5.5)** — across **Tern**, **Windows T3 Code**, and **Linux OMP (`oh-my-pi`)**, grounded in **Agent Management Science (AMS)**. The rules agents follow live in [`core/FLOW.md`](../core/FLOW.md); this page is for you.
 
 ## 1. 4-Model Effort-Tiered Panel & Quota Preservation
-Stick strictly to `gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, and Claude `opus` (Opus 5.5) — vary **effort** (`low` / `medium` / `high`) by task instead of switching models. Use `gemini-4-neon (high)` as a thin conductor (4–6 turns per milestone). Delegate verbose scans and trace triage at `low` (`gpt-6.3-astra`, `opus`, or `gemini-4-hydrogen`). Route routine coding, `REVISE` repairs, and standard `eyecheck` to `gpt-6.3-astra (medium)` or `opus (medium)` (with `gemini-4-hydrogen (medium)` as fallback). Escalate to `high` (`gpt-6.3-astra` or `opus`) for tricky slices, complex `ams-debate`, dense `eyecheck`, and cross-family judging of Gemini diffs. Use `gemini-4-hydrogen (high)` as the default cross-family judge on GPT/Claude diffs to save Neon quota. [Centaur Flow](../core/FLOW.md)
+Stick strictly to `gemini-4-neon`, `gemini-4-hydrogen`, `gpt-6.3-astra`, and Claude `opus` (Opus 5.5) — vary **effort** (`low` / `medium` / `high`) by task instead of switching models. Use `gemini-4-neon (high)` as a thin conductor (4–6 turns per milestone). Delegate verbose scans and trace triage at `low` (`gpt-6.3-astra`, `opus`, or `gemini-4-hydrogen`). Route routine coding, `REVISE` repairs, and standard `eyecheck` to `gpt-6.3-astra (medium)` or `opus (medium)` (with `gemini-4-hydrogen (medium)` as fallback). Escalate to `high` (`gpt-6.3-astra` or `opus`) for tricky slices, complex `ams-debate`, dense `eyecheck`, and cross-family judging of Gemini diffs. Use `gemini-4-hydrogen (high)` as the default cross-family judge on GPT/Claude diffs to save Neon quota. [Centaur Style](../core/FLOW.md)
 
 ## 2. Agent Management Science (AMS) topologies
-Instead of forcing every task through one rigid pattern, the lead declares a **Topology** in the `✦ Centaur Flow` dispatch header based on coupling and risk:
+Instead of forcing every task through one rigid pattern, the lead declares a **Topology** in the `✦ Centaur Style` dispatch header based on coupling and risk:
 
 | Topology | When to use | Why (AMS finding) |
 |---|---|---|
@@ -21,7 +21,8 @@ Every non-trivial change finishes with an **independent cross-family judge** tha
 Managed via [`core/skills.json`](../core/skills.json) and linked with `uv run centaur sync-skills`:
 - **`ams-debate`** *(local)* — decoupled multi-family exploration, tension-preserving synthesis, and pruned spec handoff.
 - **`ams-judge`** *(local)* — independent cross-family diff/visual verification + mandatory counterfactual test (`PASS / REVISE / BACKTRACK`).
-- **`harness-rsi`** *(local)* — Harness² × AMS recursive self-improvement (`flow:rsi`, `t3:rsi`, `t3:hillclimb`).
+- **`harness-rsi`** *(local)* — Harness² × AMS recursive self-improvement (`flow:rsi`, `flow:hillclimb`).
+- **`workspace-health`** *(local)* — read-only weekly workspace health, disk headroom, worktree/cache, and git hygiene scorecard.
 - **`socratic-tutor`** *(Jane Street)* — say `"teach me <topic>"`, `"quiz me on <topic>"`, or `"drill me on <topic>"`.
 - **`avoid-ai-writing`** *(Conor Bronsdon)* — say `"clean up AI writing"`, `"audit for AI tells"`, or `"remove AI-isms"`.
 - **`extract-taste`** *(ibelick)* — extracts palette, typography, and components from visual references into a coded canvas.
@@ -30,8 +31,8 @@ Managed via [`core/skills.json`](../core/skills.json) and linked with `uv run ce
 T3 Code supports custom themes (placed in `<profile>/theme/`) paired with compact celestial `✦ / ◈ / ◇ / ↳ / ✧` dispatch headers.
 
 ## 5. How to talk to it
-- **Just describe what you want.** The lead picks the mode + AMS topology and prints the `✦ Centaur Flow` header before starting. Say **"wait"** to stop it.
-- **Optional overrides:** `flow:quick`, `flow:debate`, `flow:build`, `flow:eyecheck`, `flow:rsi` (and backward-compatible `t3:*` aliases).
+- **Just describe what you want.** The lead picks the mode + AMS topology and prints the `✦ Centaur Style` header before starting. Say **"wait"** to stop it.
+- **Optional overrides:** `flow:quick`, `flow:debate`, `flow:build`, `flow:eyecheck`, `flow:rsi`.
 
 ## 6. Project memory
 

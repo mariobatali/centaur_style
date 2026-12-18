@@ -49,18 +49,18 @@ Print before starting delegates, then start immediately (owner says `"wait"` to 
 ```
 Ask first only for: Codex `xhigh`/`max`/`ultra`/`priority` without headroom, 4+ delegates, or destructive/public actions (force-push, deleting data/branches, public push, release).
 
-## Modes (inferred; `flow:*` / `t3:*` overrides optional)
+## Modes (inferred; `flow:*` overrides optional)
 - **`build`**: topology → execute → checks → `ams-judge` + counterfactual → fix real findings yourself.
 - **`eyecheck`**: visual (UI/VFX/shaders/HUD/layout) → `$0` `uv run centaur sys1` (`gemma4:12b`) pre-filter, then deterministic screenshots or A/B judged side by side by `gpt-6.3-astra` or `opus` (`medium`/`high`).
 - **`debate`**: design fork → `ams-debate` decoupled exploration → tensions + merged plan before coding.
 - **`quick`**: small/single-file → do directly, no delegates.
-Overrides: `flow:build`, `flow:eyecheck`, `flow:debate`, `flow:quick`, `flow:rsi` (`t3:*` aliases).
+Overrides: `flow:build`, `flow:eyecheck`, `flow:debate`, `flow:quick`, `flow:rsi`.
 
 ## Installed global skills
 Synced via `uv run centaur sync-skills` to `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`, `~/.omp/agent/skills` (if OMP installed):
 - **`ams-debate`** — decoupled multi-family exploration & synthesis.
 - **`ams-judge`** — cross-family diff/visual audit & counterfactual verification.
-- **`harness-rsi`** — Harness² × AMS RSI (`flow:rsi`, `t3:rsi`, `t3:hillclimb`): trace-driven `INV`/`DOM` propose, blind contrastive selection (`KEEP_BASE` valid), git ledger.
+- **`harness-rsi`** — Harness² × AMS RSI (`flow:rsi`, `flow:hillclimb`): trace-driven `INV`/`DOM` propose, blind contrastive selection (`KEEP_BASE` valid), git ledger.
 - **`workspace-health`** — read-only weekly disk/worktree/git/sync health scorecard & remediation prompts.
 - **`socratic-tutor`** *(Jane Street)* — strict Socratic tutoring (`teach me`/`quiz me`/`drill me`).
 - **`avoid-ai-writing`** *(Conor Bronsdon)* — prose audit with bundled Node detector.

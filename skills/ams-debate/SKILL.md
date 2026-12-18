@@ -16,7 +16,7 @@ exploration first, preserve real disagreements, then commit & prune context befo
 handing a clean spec to builders.
 
 ## When to use
-- Architecture or design forks with non-obvious tradeoffs (`flow:debate`, `t3:debate`, or inferred `debate`).
+- Architecture or design forks with non-obvious tradeoffs (`flow:debate`, or inferred `debate`).
 - Visual / creative A/B ideation (`eyecheck`) where premature convergence kills strong directions.
 - Frontier or unknown-cause bugs after 2 failed attempts in one idea basin (backtrack + devil's advocacy).
 

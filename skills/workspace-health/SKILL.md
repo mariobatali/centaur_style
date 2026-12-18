@@ -22,8 +22,8 @@ Locate the workspace root (current directory or parent multi-repo root) and run 
 1. **Toolchain & workspace doctor** (if `agi_config/doctor.ps1` or `doctor.ps1` exists):
    - Run `pwsh -NoProfile -File <path-to-doctor.ps1>` (or equivalent shell doctor on Linux/macOS).
    - Flag any `FAIL` or `WARN` lines (env/PATH drift, stale docs, loose git objects, profile issues).
-2. **Centaur rules, skills & wiki sync** (if `centaur` CLI / `t3_orchestration` exists):
-   - Run `uv run --directory <t3_orchestration> centaur check` and `centaur wiki lint`.
+2. **Centaur rules, skills & wiki sync** (if `centaur` CLI / `centaur_style` exists):
+   - Run `uv run --directory <centaur_style> centaur check` and `centaur wiki lint`.
    - Flag any rule drift, missing/broken skill junctions, or expired wiki pages.
 3. **Worktree & build-cache audit** (if `clean_workspace.ps1` exists):
    - Run read-only audit: `pwsh -NoProfile -File <path-to-clean_workspace.ps1> -Fast` (NEVER pass `-PruneWorktrees`, `-SweepTargets`, or `-CleanOrphans` automatically).

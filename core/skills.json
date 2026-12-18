@@ -27,6 +27,12 @@
       "description": "Harness² × AMS recursive self-improvement loop (INV/DOM propose, blind contrastive probe/select, confounded-safe reflection in a git ledger)."
     },
     {
+      "name": "workspace-health",
+      "type": "local",
+      "localPath": "skills/workspace-health",
+      "description": "Read-only weekly workspace health, disk headroom, worktree/cache, git hygiene, and bloat-prevention scorecard."
+    },
+    {
       "name": "socratic-tutor",
       "type": "git",
       "repo": "https://github.com/janestreet/agent_skills.git",

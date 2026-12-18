@@ -4,16 +4,17 @@
 
 It is pure Python (3.12+, stdlib only, run through `uv`), has no server or database, and every check mode is read-only.
 
-![Centaur Flow Runtime Architecture](docs/architecture.svg)
+![Centaur Style Runtime Architecture](docs/architecture.svg)
 
 *[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) has both architecture diagrams (control-plane sync and the 3-family runtime loop). [`docs/PLAYBOOK.md`](./docs/PLAYBOOK.md) covers day-to-day use.*
 
 ## What you get
 - **One global rulebook** ([`core/FLOW.md`](./core/FLOW.md), capped at 10 KB): model routing, delegation topologies, quota rules, and a standard dispatch header. It is installed as a marked block, so your other text in those files is left alone.
-- **Six skills** linked into every agent: three local ones built on Agent Management Science (AMS) ideas, plus three pulled from upstream repos (see [`core/skills.json`](./core/skills.json)).
+- **Seven skills** linked into every agent: four local ones built on Agent Management Science (AMS) and workspace ops ideas, plus three pulled from upstream repos (see [`core/skills.json`](./core/skills.json)).
   - `ams-debate`: isolated explorers from different model families, then a synthesis that keeps their disagreements visible.
   - `ams-judge`: a fresh cross-family judge reads the raw diff, reruns checks, and tests at least one counterfactual.
   - `harness-rsi`: a recursive self-improvement loop for the harness itself, with blind A/B selection and a git ledger.
+  - `workspace-health`: read-only weekly workspace health, storage, git, toolchain, and bloat-prevention scorecard.
   - `socratic-tutor` (Jane Street), `avoid-ai-writing` (Conor Bronsdon), `extract-taste` (ibelick).
 - **Machine profiles**: a small overlay per machine (Windows T3 Code, Linux + OMP) appended to the shared rules. Private profiles stay outside this repo.
 - **`centaur wiki`**: optional read-only lookup and lint over a private Markdown wiki.
@@ -72,7 +73,7 @@ For a private, searchable [Markdown wiki](docs/WIKI.md), put its directory path 
 ```bash
 uv run centaur check                  # read-only audit of rules, skills, theme and configured wiki
 uv run centaur sync-rules             # install core/FLOW.md + profile overlay for Claude, Gemini, Codex, and OMP
-uv run centaur sync-skills [--update] # link the 6 skills (symlinks on POSIX, junctions on Windows)
+uv run centaur sync-skills [--update] # link the 7 skills (symlinks on POSIX, junctions on Windows)
 uv run centaur wiki brief --project demo "build cache"
 uv run centaur wiki lint
 uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"
@@ -81,7 +82,7 @@ uv run centaur sys1 --image screenshot.png --noul "Is the text legible?"
 ## Repository layout
 - `centaur_style/`: Python package behind the `centaur` CLI (module map in [`AGENTS.md`](./AGENTS.md))
 - `core/FLOW.md`, `core/skills.json`: portable rules and the skill manifest
-- `skills/`: the three local AMS skills
+- `skills/`: the four local skills (AMS + workspace health)
 - `profiles/`: `example-windows` template and `linux-server` overlay
 - `docs/`: [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md), [`PLAYBOOK.md`](./docs/PLAYBOOK.md), [`WIKI.md`](./docs/WIKI.md), and the two SVG figures
 - `tests/`: unit tests

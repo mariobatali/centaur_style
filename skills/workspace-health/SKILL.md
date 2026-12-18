@@ -36,11 +36,19 @@ Run read-only checks for the common bloat vectors:
    - System/OS drive (`C:` on Windows): **OK** `< 70%` used, **WARN** `70–80%`, **FAIL** `> 80%` (QLC SLC-cache cliff).
    - Build-cache & archive volumes: **WARN** `> 80%`, **FAIL** `> 90%`.
 2. **Root clutter & stray scratch/capture dirs:**
-   - Count top-level items in the workspace root (warn if unexpected folders, empty decoys, or `v1`/`v2` sibling dirs appeared).
+   - Count top-level items in the workspace root (`<= 16` target; warn if exceeded or if unexpected folders, empty decoys, stray prototypes, or `v1`/`v2` sibling dirs appeared).
    - Check `_scratch/` folders older than 14 days, stray `"Claude outputs"` / `handoff_claude` folders, and any non-standard capture/video folders inside `target/` or `native/target/`.
 3. **Active git repos (`status` & loose objects):**
    - For each active git repository in the workspace, check `git status -sb` (ahead/behind/dirty summary) and `git count-objects -v` (warn if loose objects `> 1000` or loose size `> 100 MiB`).
    - Verify no untracked personal/secret/export dumps (`*.csv`, `credentials.json`, `dashboard.html`, Takeout zips) are staged or tracked in public repos.
+4. **Harness config & plugin drift (read-only):**
+   - **Codex (`~/.codex/config.toml`):** flag off-panel model defaults or overlapping bundled browser/office plugins re-enabled under T3 ACP.
+   - **Claude (`~/.claude/`):** flag orphaned `.tmp.*` plugin store files, and note cloud connectors if unexpected tools appear.
+   - **OMP (`~/.omp/`):** flag dead extensions or off-panel model slots (when OMP is installed).
+   - **Gemini (`~/.gemini/`):** flag stale backup folders.
+5. **Autoloaded `.md` & skill manifest parity:**
+   - Verify installed global skills across provider skill folders match `core/skills.json` and are listed in the global rules block (`core/FLOW.md`).
+   - Confirm root item count stays `<= 16` with no stray prototypes or decoys polluting autoloaded `.md` discovery.
 
 ## Step 3: Present a compact scorecard
 Output a tight, scannable table (≤ 25 lines total):
@@ -51,7 +59,9 @@ Output a tight, scannable table (≤ 25 lines total):
 | Toolchain & Centaur sync | OK / WARN / FAIL | `doctor` fails/warns, `centaur check`, `wiki lint` |
 | Worktrees & build cache | OK / WARN / FAIL | active worktrees, orphan buckets, cache size |
 | Git repos (dirty / unpushed / loose) | OK / WARN / FAIL | concise list of non-clean or loose-heavy repos |
-| Scratch / capture / root clutter | OK / WARN / FAIL | root item count, aged `_scratch/`, stray dirs |
+| Scratch / capture / root clutter | OK / WARN / FAIL | root item count (`<= 16`), aged `_scratch/`, stray dirs |
+| Harness config & plugin drift | OK / WARN / FAIL | Codex `config.toml`, Claude `.tmp.*`, OMP, Gemini backups |
+| Autoloaded `.md` & skill parity | OK / WARN / FAIL | manifest vs installed skills vs `core/FLOW.md` list |
 
 ## Step 4: Offer exact copy-paste remediation (only if WARN/FAIL)
 - If everything is `OK`: say `"Workspace healthy — no action needed."`

@@ -1,4 +1,4 @@
-# Centaur Flow: global rules for every agent
+# Centaur Style: global rules for every agent
 
 Applies to Gemini (`agy`/`antigravity`), GPT (`codex`), and Claude (`claude`/`claudeAgent`) across **T3 Code, Tern, and OMP (`oh-my-pi`)**. Repo `AGENTS.md` wins where more specific. Outside those runtimes (no orchestration MCP/tool), skip delegation rules.
 
@@ -40,7 +40,7 @@ Match org structure to the task (ASRI, 2026) — full runbooks in **`ams-debate`
 ## Dispatch header
 Print before starting delegates, then start immediately (owner says `"wait"` to stop):
 ```text
-✦ Centaur Flow · <mode> (<Tern|T3|OMP>, <trigger>)
+✦ Centaur Style · <mode> (<Tern|T3|OMP>, <trigger>)
 ◈ Lead: <model> (<effort>) — <quota/fit tip> · <size: light|moderate|heavy> · est. Neon turns: <n>
 ◇ Topology: <single|parallel-worktrees|staged-pipeline|decoupled-explore> · Partner: <active partner>
 ↳ Delegates (<n>):
